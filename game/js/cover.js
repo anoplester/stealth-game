@@ -4,10 +4,10 @@ globalThis.NM = globalThis.NM || {};
 (function (NM) {
   // Every cover is placed by its centre. w and h are its footprint on the floor.
   const KINDS = {
-    crate: { name: 'Crate', w: 78, h: 78, pushable: true, hideInside: false },
-    wardrobe: { name: 'Wardrobe', w: 128, h: 62, pushable: false, hideInside: true },
-    screen: { name: 'Folding screen', w: 150, h: 56, pushable: false, hideInside: false },
-    plant: { name: 'Plant', w: 60, h: 60, pushable: false, hideInside: false },
+    crate: { name: 'Crate', about: 'push it', w: 78, h: 78, pushable: true, hideInside: false },
+    wardrobe: { name: 'Wardrobe', about: 'hide inside', w: 128, h: 62, pushable: false, hideInside: true },
+    screen: { name: 'Folding screen', about: 'blocks sight', w: 150, h: 56, pushable: false, hideInside: false },
+    plant: { name: 'Plant', about: 'small cover', w: 60, h: 60, pushable: false, hideInside: false },
   };
   const PUSH_SPEED = 70;
 

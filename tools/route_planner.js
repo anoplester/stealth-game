@@ -127,5 +127,32 @@ globalThis.PLANNER = (function () {
     throw new Error(`held ${keys} too long: ${what}`);
   }
 
-  return { plan, goTo, waitUntil, holdUntil, isSeen, forecast, TICK };
+  // Walks straight from place to place without planning.
+  function* stroll(current, places) {
+    for (const { x, y } of places) {
+      for (let i = 0; i < 60; i++) {
+        const p = current().player;
+        const keys = [];
+        if (Math.abs(x - p.x) > 17) keys.push(x > p.x ? 'd' : 'a');
+        if (Math.abs(y - p.y) > 17) keys.push(y > p.y ? 's' : 'w');
+        if (!keys.length) break;
+        yield { hold: keys };
+      }
+    }
+  }
+
+  // Tries a route on a copy of the game and reports how it went. The real game is not touched.
+  function rehearse(NM, game, makeRoute) {
+    const copy = structuredClone(game);
+    for (const command of makeRoute(() => copy)) {
+      if (command.press === 'e') NM.player.useHands(copy);
+      const held = (key) => (command.hold.includes(key) ? 1 : 0);
+      for (let i = 0; i < 12; i++) {
+        NM.jobs.updateGame(copy, { x: held('d') - held('a'), y: held('s') - held('w'), creep: false }, 1 / 60);
+      }
+    }
+    return { game: copy };
+  }
+
+  return { plan, goTo, stroll, rehearse, waitUntil, holdUntil, isSeen, forecast, TICK };
 })();

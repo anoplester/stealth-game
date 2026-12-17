@@ -16,11 +16,11 @@ globalThis.NM = globalThis.NM || {};
     ],
     walls: [
       { along: 'y', at: 330, from: 28, to: 792, doors: [{ from: 110, to: 230 }, { from: 590, to: 710 }] },
-      { along: 'y', at: 800, from: 28, to: 792, doors: [{ from: 110, to: 230 }, { from: 560, to: 680 }] },
+      { along: 'y', at: 800, from: 28, to: 792, doors: [{ from: 110, to: 230 }, { from: 596, to: 710 }] },
       { along: 'x', at: 420, from: 28, to: 320, doors: [{ from: 60, to: 180 }] },
     ],
     bright: [{ x: 470, y: 28, w: 120, h: 190, lean: 60 }, { x: 930, y: 190, w: 162, h: 120, lean: -60 }],
-    shade: [{ x: 28, y: 430, w: 292, h: 362 }, { x: 600, y: 600, w: 190, h: 192 }],
+    shade: [{ x: 28, y: 430, w: 292, h: 362 }, { x: 640, y: 474, w: 150, h: 318 }],
     covers: [
       { id: 'wardrobe', kind: 'wardrobe', x: 240, y: 62 },
       { id: 'screen', kind: 'screen', x: 432, y: 486 },
@@ -168,7 +168,7 @@ globalThis.NM = globalThis.NM || {};
       { id: 'gramophone', kind: 'gramophone', x: 540, y: 356, wanted: true },
       { id: 'vase', kind: 'vase', x: 470, y: 250, wanted: true },
       { id: 'globe', kind: 'globe', x: 830, y: 742, wanted: true },
-      { id: 'scullery-lamp', kind: 'lamp', x: 300, y: 742 },
+      { id: 'scullery-lamp', kind: 'lamp', x: 250, y: 700 },
       { id: 'linen-chair', kind: 'chair', x: 80, y: 80 },
       { id: 'sale-clock', kind: 'clock', x: 920, y: 80 },
       { id: 'pantry-teapot', kind: 'teapot', x: 1046, y: 740 },

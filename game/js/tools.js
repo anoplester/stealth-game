@@ -3,8 +3,8 @@ globalThis.NM = globalThis.NM || {};
 
 (function (NM) {
   const KINDS = {
-    sheet: { name: 'Dust sheet', about: 'Stand in a gap' },
-    forgery: { name: 'Forgery', about: 'Paper copy, fools from afar' },
+    sheet: { name: 'Dust sheet', about: 'be the object' },
+    forgery: { name: 'Forgery', about: 'fools from afar' },
   };
   const FORGERY_REACH = 240;
   const AIM_REACH = 70;

@@ -12,36 +12,56 @@ from driver import ROOT, Game
 LIMIT = 256 * 1024
 SHOTS = ROOT / "screenshots"
 
-# Take the clock, put nothing in its place, and hide behind the crate until Grubb comes round.
+# Hide behind the crate until a rehearsal on a copy of the game says that Grubb will be the one
+# to notice. Then take the clock for real, put nothing in its place, and get back behind the crate.
 COVER = """function* (NM, current) {
-    const grubb = () => current().porters[0], mabel = () => current().porters[1];
-    const behindCrate = { x: 762, y: 500 };
-    yield* PLANNER.goTo(NM, current, behindCrate, 24);
-    yield* PLANNER.waitUntil(current, () => %s, 'a good moment', 900);
-    yield* PLANNER.goTo(NM, current, { x: 560, y: 330 }, 62, 2);
-    yield { hold: [], press: 'e' };
-    yield* PLANNER.goTo(NM, current, behindCrate, 24);
-    yield* PLANNER.waitUntil(current, g => g.porters.some(p => p.noticed), 'someone to notice', 200);
-    for (let i = 0; i < 3; i++) yield { hold: [] };
+    const crate = { x: 758, y: 466 }, near = { x: 712, y: 506 };
+    const dash = function* (now) {
+        yield* PLANNER.stroll(now, [{ x: 606, y: 500 }, { x: 600, y: 370 }]);
+        yield { hold: [], press: 'e' };
+        yield* PLANNER.stroll(now, [{ x: 606, y: 500 }, crate]);
+        for (let i = 0; i < 30 && !now().porters.some(p => p.noticed); i++) yield { hold: [] };
+        yield { hold: [] };
+        yield { hold: [] };
+    };
+    yield* PLANNER.goTo(NM, current, near, 20);
+    yield* PLANNER.stroll(current, [near]);
+    const why = {};
+    for (let i = 0; ; i++) {
+        if (i > 1500) throw new Error('no good moment ' + JSON.stringify(why));
+        const { game } = PLANNER.rehearse(NM, current(), dash);
+        const [grubb, mabel, tilda] = game.porters;
+        if (grubb.noticed && mabel.state === 'Calm' && tilda.state === 'Calm' && !game.porters.some(p => p.seesPlayer)) break;
+        const key = `grubb ${!!grubb.noticed} mabel ${mabel.state} tilda ${tilda.state} seen by ${game.porters.map(p => p.seesPlayer)}`;
+        why[key] = (why[key] || 0) + 1;
+        yield { hold: [] };
+    }
+    yield* dash(current);
 }"""
 
 # Take a lamp, let Osk see you so the exit shuts, then stand in the lamp's place under the sheet.
 ALARM = """function* (NM, current) {
-    const lamp = { x: 300, y: 742 };
+    const lamp = { x: 250, y: 700 };
+    const away = p => Math.hypot(p.x - lamp.x, p.y - lamp.y);
     yield* PLANNER.goTo(NM, current, lamp, 60);
     yield { hold: [], press: 'e' };
     yield* PLANNER.goTo(NM, current, { x: 176, y: 345 }, 24);
     for (let i = 0; i < 60 && !current().shutFor; i++) yield { hold: ['d'] };
     yield* PLANNER.goTo(NM, current, lamp, 60, 2);
     yield { hold: [], press: ' ' };
-    yield* PLANNER.waitUntil(current, g => g.porters.some(p => p.state === 'Searching'), 'a search', 200);
-    for (let i = 0; i < 2; i++) yield { hold: [] };
+    yield* PLANNER.waitUntil(current, g => g.shutFor > 1 && g.porters.some(p => p.state === 'Searching' && away(p) > 130 && away(p) < 420),
+        'a search nearby', 60);
 }"""
 
 
 def save(game, name):
     path = SHOTS / f"{name}.png"
+    path.with_suffix(".jpg").unlink(missing_ok=True)
     game.capture(path)
+    if path.stat().st_size > LIMIT:  # make.fun's limit: let Chrome save a JPEG instead
+        path.unlink()
+        path = path.with_suffix(".jpg")
+        game.capture(path, quality=93)
     size = path.stat().st_size
     picture = Image.open(path)
     assert picture.size == (1280, 800), picture.size
@@ -59,7 +79,7 @@ def to_job_list(game):
 
 def take_cover(game):
     game.press("1")
-    game.follow(COVER % "mabel().stopIndex === 1 && mabel().wait > 0 && grubb().stopIndex === 2 && grubb().x > 235 && grubb().x < 400")
+    game.follow(COVER)
     state = game.look()
     print(state)
     save(game, "1-cover")

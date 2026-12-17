@@ -83,6 +83,6 @@ class Game:
                 return True
         return False
 
-    def capture(self, path):
+    def capture(self, path, **options):
         path.parent.mkdir(exist_ok=True)
-        self.page.screenshot(path=str(path))
+        self.page.screenshot(path=str(path), **options)

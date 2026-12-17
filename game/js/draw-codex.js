@@ -3,9 +3,6 @@ globalThis.NM = globalThis.NM || {};
 
 (function (NM) {
   const { COLOUR, text, sheet, tag } = NM.paper;
-  const COVER_USE = { crate: 'push it', wardrobe: 'hide inside', screen: 'blocks sight', plant: 'small cover' };
-  const PORTER_USE = { walker: 'fixed round', sitter: 'calls others', counter: 'forgets nothing' };
-  const TOOL_USE = { sheet: 'be the object', forgery: 'fools from afar' };
   const STATE_USE = { Calm: 'on the round', Curious: 'comes to look', Searching: 'checks cover', Alarm: 'chases you' };
 
   function cell(ctx, x, y, w, h, name, use, colour = COLOUR.paper) {
@@ -35,20 +32,20 @@ globalThis.NM = globalThis.NM || {};
       .map(([list, word]) => `${Object.keys(list).length} ${word}`).join(', ');
     NM.drawPanel.drawTopBar(ctx, view.w, 84, 'CODEX', counts);
 
-    Object.entries(porters).forEach(([kind, { name }], i) => {
+    Object.entries(porters).forEach(([kind, { name, about }], i) => {
       const x = 18 + i * 250;
-      cell(ctx, x, 98, 240, 226, name, PORTER_USE[kind]);
+      cell(ctx, x, 98, 240, 226, name, about);
       drawCone(ctx, x + 84, 176, 0.35);
       NM.drawPeople.drawPorterBody(ctx, { kind, x: x + 84, y: 176, facing: 0 }, 1.55);
     });
-    Object.entries(tools).forEach(([kind, { name }], i) => {
+    Object.entries(tools).forEach(([kind, { name, about }], i) => {
       const x = 768 + i * 250;
-      cell(ctx, x, 98, 244, 226, name, TOOL_USE[kind], '#fff0b8');
+      cell(ctx, x, 98, 244, 226, name, about, '#fff0b8');
       NM.drawPanel.drawToolIcon(ctx, kind, x + 122, 172, 1.9);
     });
-    Object.entries(covers).forEach(([kind, { name }], i) => {
+    Object.entries(covers).forEach(([kind, { name, about }], i) => {
       const x = 18 + i * 312;
-      cell(ctx, x, 336, 300, 210, name, COVER_USE[kind]);
+      cell(ctx, x, 336, 300, 210, name, about);
       NM.drawCover.drawCover(ctx, { kind, x: x + 150, y: kind === 'screen' ? 424 : 400 }, kind === 'plant' ? 1.4 : kind === 'screen' ? 1.05 : 1.2);
     });
     Object.values(STATE).forEach((state, i) => {

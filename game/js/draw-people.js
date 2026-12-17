@@ -153,7 +153,7 @@ globalThis.NM = globalThis.NM || {};
     const unseen = !game.porters.some((p) => p.seesPlayer);
     const words = player.hiddenIn || player.sheetedAt ? 'YOU, HIDDEN' : hunted && unseen ? 'YOU, UNSEEN' : 'YOU';
     const below = player.sheetedAt ? 70 : 52;
-    tag(ctx, words, Math.max(130, Math.min(990, at.x)), at.y + below, 31, COLOUR.playerDark, COLOUR.paper);
+    tag(ctx, words, Math.max(130, Math.min(990, at.x)), Math.min(772, at.y + below), 31, COLOUR.playerDark, COLOUR.paper);
   }
 
   // Rings from footsteps on the far side of a wall.

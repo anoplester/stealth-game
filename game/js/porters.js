@@ -8,9 +8,9 @@ globalThis.NM = globalThis.NM || {};
   const STEP_LENGTH = 42; // pixels between two footsteps
 
   const KINDS = {
-    walker: { name: 'Walker', about: 'Walks a fixed round', fov: 1.25, range: 440 },
-    sitter: { name: 'Sitter', about: 'Stays put, calls others', fov: 0.84, range: 460 },
-    counter: { name: 'Counter', about: 'Remembers everything', fov: 1.35, range: 440 },
+    walker: { name: 'Walker', about: 'fixed round', fov: 1.25, range: 440 },
+    sitter: { name: 'Sitter', about: 'calls others', fov: 0.84, range: 460 },
+    counter: { name: 'Counter', about: 'forgets nothing', fov: 1.35, range: 440 },
   };
 
   function createPorter(data) {

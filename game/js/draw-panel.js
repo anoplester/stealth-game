@@ -20,7 +20,10 @@ globalThis.NM = globalThis.NM || {};
     if (game.shutFor > 0) {
       return { heading: `ALARM  ${Math.ceil(game.shutFor)}`, lines: [`${game.seenBy || 'A porter'} saw you.`, 'Hide. They will', 'give up.'], colour: COLOUR.missing };
     }
-    if (keeper) return { heading: 'EXIT SHUT', lines: [`${keeper.name} wants`, 'her clock back.'], colour: COLOUR.missing };
+    if (keeper) {
+      const { kind } = keeper.memory.find((m) => m.missing);
+      return { heading: 'EXIT SHUT', lines: [`${keeper.name} misses`, `the ${kind}. Put`, 'one back.'], colour: COLOUR.missing };
+    }
     if (noticing) {
       const { type, kind } = noticing.noticed;
       return { heading: `${noticing.name} noticed`, lines: [`${kind} ${type === 'cover' ? 'moved!' : 'gone!'}`, 'Stay hidden.'], colour: COLOUR.missing };

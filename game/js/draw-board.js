@@ -34,8 +34,8 @@ globalThis.NM = globalThis.NM || {};
     const heardOnly = (porter) => drawPeople.isHeardOnly(game, porter);
     const noticing = game.porters.filter((p) => p.noticed);
     NM.drawRoom.drawBuilding(ctx, game.job);
-    NM.drawRoom.drawExit(ctx, game.job, NM.detection.isExitShut(game));
     for (const porter of game.porters) drawPeople.drawCone(ctx, porter, game, heardOnly(porter));
+    NM.drawRoom.drawExit(ctx, game.job, NM.detection.isExitShut(game));
     if (showRoutes) drawRoutes(ctx, game);
     for (const object of game.objects) {
       if (!object.carried) NM.drawObjects.drawObject(ctx, object.kind, object.x, object.y);
