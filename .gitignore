@@ -22,3 +22,6 @@ credentials
 *.log
 Thumbs.db
 .DS_Store
+# private working notes, kept outside this folder
+PLAN.md
+RESEARCH.md
