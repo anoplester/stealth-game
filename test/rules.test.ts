@@ -149,3 +149,61 @@ test('being caught sends the player to the last doorway with what they had there
   assert.equal(game.timesCaught, 1);
   assert.ok(game.porters.every((p: any) => p.state === 'Calm'));
 });
+
+// Puts one porter alone with the player in plain view, so a test can steer what the porter sees.
+function faceToFace() {
+  const { NM } = loadGame();
+  const game = NM.jobs.startJob(NM.jobList[2]);
+  const osk = game.porters[0];
+  game.porters = [osk];
+  Object.assign(game.player, { x: osk.x + Math.cos(osk.facing) * 250, y: osk.y + Math.sin(osk.facing) * 250 });
+  const hide = () => { game.player.hiddenIn = game.covers.find((c: any) => c.hideInside); };
+  return { NM, game, osk, hide };
+}
+
+test('a near miss: half seen, then out of sight, counts once and makes the house one step more nervous', () => {
+  const { NM, game, osk, hide } = faceToFace();
+  assert.ok(runUntil(NM, game, 5, () => osk.suspicion >= 0.5), 'never half seen');
+  assert.equal(game.nearMisses, 0, 'still in view, so not a miss yet');
+  hide();
+  assert.ok(runUntil(NM, game, 5, () => game.nearMisses > 0), 'no near miss');
+  assert.ok(game.nearMissShownFor > 0);
+  assert.equal(game.houseAlarm, 1);
+  runUntil(NM, game, 10, () => false);
+  assert.deepEqual([game.nearMisses, game.alarms, game.nearMissShownFor], [1, 0, 0]);
+});
+
+test('a short glimpse is not a near miss, and neither is getting away after the alarm', () => {
+  const glimpse = faceToFace();
+  assert.ok(runUntil(glimpse.NM, glimpse.game, 5, () => glimpse.osk.suspicion >= 0.2));
+  glimpse.hide();
+  runUntil(glimpse.NM, glimpse.game, 10, () => false);
+  assert.equal(glimpse.game.nearMisses, 0);
+
+  const seen = faceToFace();
+  assert.ok(runUntil(seen.NM, seen.game, 5, () => seen.game.alarms === 1));
+  runUntil(seen.NM, seen.game, 1, () => false);
+  seen.hide();
+  runUntil(seen.NM, seen.game, 25, () => false);
+  assert.equal(seen.game.nearMisses, 0);
+});
+
+test('in every job, the porter who saw the player is never calm while the alarm runs, and calms down after', () => {
+  const { NM } = loadGame();
+  for (const job of NM.jobList) {
+    for (const { id } of job.porters) {
+      const game = NM.jobs.startJob(job);
+      const witness = game.porters.find((p: any) => p.id === id);
+      Object.assign(game.player, { x: witness.x + Math.cos(witness.facing) * 90, y: witness.y + Math.sin(witness.facing) * 90 });
+      for (const other of game.porters) if (other !== witness) other.range = 0;
+      assert.ok(runUntil(NM, game, 5, () => game.alarms === 1), `${id} never saw the player`);
+      assert.equal(game.seenBy, witness.name);
+      hideAway(game);
+      game.player.hiddenIn ||= game.covers[0];
+      const calmTooSoon = runUntil(NM, game, 30, () => game.shutFor > 0 && witness.state === 'Calm' || game.shutFor === 0);
+      assert.ok(calmTooSoon && game.shutFor === 0 && witness.state !== 'Calm', `${id} was calm with ${game.shutFor} s left`);
+      assert.equal(game.seenBy, null);
+      assert.ok(runUntil(NM, game, 60, () => witness.state === 'Calm'), `${id} never calmed down`);
+    }
+  }
+});

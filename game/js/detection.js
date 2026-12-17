@@ -63,7 +63,7 @@ globalThis.NM = globalThis.NM || {};
     porter.seesPlayer = canSeePlayer(porter, game);
     if (porter.seesPlayer) {
       porter.suspicion = Math.min(1, porter.suspicion + spottingSpeed(porter, game) * dt);
-      porter.peak = Math.max(porter.peak, porter.suspicion);
+      if (porter.state !== STATE.ALARM) porter.peak = Math.max(porter.peak, porter.suspicion);
       porter.lastSeen = { x: game.player.x, y: game.player.y };
       if (porter.state === STATE.ALARM) porter.target = porter.lastSeen;
     } else {
@@ -96,7 +96,7 @@ globalThis.NM = globalThis.NM || {};
     game.nearMissShownFor = Math.max(0, game.nearMissShownFor - dt);
     if (game.shutFor > 0) {
       game.shutFor = Math.max(0, game.shutFor - dt);
-      if (game.shutFor === 0) game.houseAlarm = 1;
+      if (game.shutFor === 0) Object.assign(game, { houseAlarm: 1, seenBy: null });
     }
   }
 

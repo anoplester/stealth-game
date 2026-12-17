@@ -34,17 +34,28 @@ globalThis.NM = globalThis.NM || {};
     if (porter.kind === 'sitter') callForHelp(porter, game, entry);
   }
 
+  // The porter who raised the alarm stays alert until it is over.
+  function isOnAlert(porter, game) {
+    return game.shutFor > 0 && game.seenBy === porter.name;
+  }
+
   function mindFromChair(porter, game, dt) {
     const { STATE, walkRound, turnTowards } = NM.porters;
     const fretsOverGap = porter.keepsExit && porter.noticed;
     if (porter.state === STATE.CALM || fretsOverGap) {
       walkRound(porter, game, dt);
-      if (fretsOverGap && !porter.noticed.missing) calmDown(porter);
+      if (!fretsOverGap || porter.noticed.missing) return;
+      if (!isOnAlert(porter, game)) calmDown(porter);
+      else Object.assign(porter, { state: STATE.SEARCHING, noticed: null });
       return;
     }
     turnTowards(porter, NM.sight.angleBetween(porter, porter.seesPlayer ? porter.lastSeen : porter.target), dt);
     porter.wait += dt;
     if (porter.seesPlayer || porter.wait < CHAIR_FRET_SECONDS) return;
+    if (isOnAlert(porter, game)) {
+      porter.state = STATE.SEARCHING; // still looking, from the chair
+      return;
+    }
     if (porter.noticed) porter.memory = porter.memory.filter((m) => m !== porter.noticed);
     calmDown(porter);
   }
@@ -94,7 +105,7 @@ globalThis.NM = globalThis.NM || {};
     if (porter.wait < SPOT_SECONDS) return;
     porter.wait = 0;
     porter.searchSpots.shift();
-    if (!porter.searchSpots.length) return giveUp(porter, game);
+    if (!porter.searchSpots.length) return isOnAlert(porter, game) ? startSearch(porter, game) : giveUp(porter, game);
     porter.path = NM.paths.findPath(game, porter, porter.searchSpots[0]);
   }
 

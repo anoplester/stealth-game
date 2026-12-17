@@ -43,6 +43,22 @@ def check_caught_and_restart(game):
     print("PASS  restart gives a fresh job")
 
 
+def check_near_miss(game):
+    """Lets Osk half-see the player, then steps back behind the wall before Osk is sure."""
+    game.press("p")
+    game.press("j")
+    game.press("3")
+    peep = """function* (NM, current) { yield* PLANNER.goTo(NM, current, { x: 176, y: 345 }, 24);
+        for (let i = 0; i < 60 && current().porters[0].suspicion < 0.2; i++) yield { hold: ['d'] };
+        for (let i = 0; i < 60; i++) yield { hold: ['a'] }; }"""
+    assert game.follow(peep, until=lambda s: s["nearMisses"] > 0), game.look()
+    seen = game.look()
+    assert seen["alarms"] == 0 and seen["caught"] == 0, seen
+    heading = game.page.evaluate("NM.drawPanel.currentNews(NM.current()).heading")
+    assert heading == "NEAR MISS", heading
+    print(f"PASS  near miss after {seen['time']} s; the panel says {heading}")
+
+
 def check_alarm_recovery(game):
     """Steps into Osk's view until the alarm rings, hides, waits for calm, then finishes the job."""
     game.press("p")
@@ -52,13 +68,23 @@ def check_alarm_recovery(game):
         for (let i = 0; i < 60; i++) yield { hold: ['d'] }; }"""
     assert game.follow(show, until=lambda s: s["shutFor"] > 0), game.look()
     print("PASS  alarm rang and shut the exit:", game.look()["shutFor"], "s left")
+    witness = game.page.evaluate("NM.current().seenBy")
+    moods = []  # what the panel shows for the porter who saw the player, all through the alarm
+
+    def watch(state):
+        if state["shutFor"] > 0:
+            moods.append(next(p["state"] for p in state["porters"] if p["name"] == witness))
+        return False
+
     hide = """function* (NM, current) { yield* PLANNER.goTo(NM, current, { x: 470, y: 620 }, 34);
         yield { hold: [], press: 'e' };
         yield* PLANNER.waitUntil(current, g => g.shutFor === 0 && g.porters.every(p => p.state === 'Calm'), 'calm', 400);
         window.calmAt = current().time; // then stay in the wardrobe until both walkers are far off
         yield* PLANNER.waitUntil(current, g => g.porters[1].stopIndex === 0 && g.porters[1].x > 330 && g.porters[2].x > 620, 'Pim and Ada to leave', 1500);
         yield { hold: [], press: 'e' }; }"""
-    game.follow(hide)
+    game.follow(hide, until=watch)
+    assert moods and 'Calm' not in moods, moods
+    print(f"PASS  {witness} was never calm during the alarm: {sorted(set(moods))}")
     calm = game.look()
     assert calm["caught"] == 0 and calm["shutFor"] == 0, calm
     print(f"PASS  hid until calm at {game.page.evaluate("window.calmAt").__round__(1)} s without being caught; the exit is open again")
@@ -72,6 +98,7 @@ if __name__ == "__main__":
     with Game() as game:
         play_all_jobs(game)
         check_caught_and_restart(game)
+        check_near_miss(game)
         check_alarm_recovery(game)
         print("console problems:", game.problems)
         assert not game.problems

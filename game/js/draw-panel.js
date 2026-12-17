@@ -18,7 +18,7 @@ globalThis.NM = globalThis.NM || {};
     const noticing = game.porters.find((p) => p.noticed);
     if (game.nearMissShownFor > 0) return { heading: 'NEAR MISS', lines: ['They almost', 'had you.'], colour: COLOUR.blueDark };
     if (game.shutFor > 0) {
-      return { heading: `ALARM  ${Math.ceil(game.shutFor)}`, lines: [`${game.seenBy || 'A porter'} saw you.`, 'Hide. They will', 'give up.'], colour: COLOUR.missing };
+      return { heading: `ALARM  ${Math.ceil(game.shutFor)}`, lines: [game.seenBy ? `${game.seenBy} saw you.` : 'Too many near misses.', 'Hide. They will', 'give up.'], colour: COLOUR.missing };
     }
     if (keeper) {
       const { kind } = keeper.memory.find((m) => m.missing);
@@ -118,5 +118,5 @@ globalThis.NM = globalThis.NM || {};
     drawLegend(ctx, x, top, w);
   }
 
-  NM.drawPanel = { STATE_COLOUR, drawTopBar, drawSidePanel, drawToolIcon };
+  NM.drawPanel = { STATE_COLOUR, currentNews, drawTopBar, drawSidePanel, drawToolIcon };
 })(globalThis.NM);
