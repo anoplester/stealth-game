@@ -65,6 +65,8 @@ test('counts on screen come from the job data', () => {
     assert.equal(NM.jobs.wantedCounts(game).carried, 1);
     assert.equal(game.porters.length, job.porters.length);
   }
+  const all = (list: string) => NM.jobList.flatMap((job: any) => job[list]).length;
+  assert.deepEqual({ ...NM.jobs.houseTotals() }, { jobs: NM.jobList.length, rooms: all('rooms'), porters: all('porters') });
 });
 
 test('Clock Room: without a matching clock the exit stays shut', () => {

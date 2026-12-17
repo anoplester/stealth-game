@@ -28,7 +28,7 @@ globalThis.NM = globalThis.NM || {};
     const { KINDS: porters, STATE } = NM.porters;
     const { KINDS: covers } = NM.cover;
     const { KINDS: tools } = NM.tools;
-    const counts = [[porters, 'porters'], [covers, 'covers'], [tools, 'tools'], [STATE, 'alert states']]
+    const counts = [[porters, 'porters'], [covers, 'kinds of cover'], [tools, 'tools'], [STATE, 'alert states']]
       .map(([list, word]) => `${Object.keys(list).length} ${word}`).join(', ');
     NM.drawPanel.drawTopBar(ctx, view.w, 84, 'CODEX', counts);
 
@@ -36,7 +36,7 @@ globalThis.NM = globalThis.NM || {};
       const x = 18 + i * 250;
       cell(ctx, x, 98, 240, 226, name, about);
       drawCone(ctx, x + 84, 176, 0.35);
-      NM.drawPeople.drawPorterBody(ctx, { kind, x: x + 84, y: 176, facing: 0 }, 1.55);
+      NM.drawPeople.drawPorterBody(ctx, { kind, x: x + 84, y: 170, facing: 0 }, 1.42);
     });
     Object.entries(tools).forEach(([kind, { name, about }], i) => {
       const x = 768 + i * 250;
@@ -52,7 +52,7 @@ globalThis.NM = globalThis.NM || {};
       const x = 18 + i * 312;
       sheet(ctx, x, 558, 300, 168, COLOUR.paper);
       drawCone(ctx, x + 56, 618, 0.2 + i * 0.18);
-      NM.drawPeople.drawPorterBody(ctx, { kind: 'walker', x: x + 56, y: 618, facing: 0 }, 0.95);
+      NM.drawPeople.drawPorterBody(ctx, { kind: 'walker', x: x + 46, y: 618, facing: 0 }, 0.9);
       tag(ctx, state, x + 210, 618, 31, NM.drawPanel.STATE_COLOUR[state], COLOUR.paper);
       text(ctx, STATE_USE[state], x + 150, 698, 29, COLOUR.ink, 'center');
     });

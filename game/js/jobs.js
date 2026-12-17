@@ -70,6 +70,12 @@ globalThis.NM = globalThis.NM || {};
     return { total: wanted.length, carried: wanted.filter((o) => o.carried).length };
   }
 
+  // Everything there is to play, added up over the whole job list.
+  function houseTotals() {
+    const sum = (list) => NM.jobList.reduce((total, job) => total + job[list].length, 0);
+    return { jobs: NM.jobList.length, rooms: sum('rooms'), porters: sum('porters') };
+  }
+
   function gradeOf(game) {
     return GRADES.find((grade) => grade.fits(game));
   }
@@ -99,5 +105,5 @@ globalThis.NM = globalThis.NM || {};
     tryExit(game);
   }
 
-  NM.jobs = { GRADES, startJob, updateGame, returnToDoorway, wantedCounts, gradeOf };
+  NM.jobs = { GRADES, startJob, updateGame, returnToDoorway, wantedCounts, houseTotals, gradeOf };
 })(globalThis.NM);

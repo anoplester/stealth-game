@@ -89,8 +89,9 @@ globalThis.NM = globalThis.NM || {};
   function drawJobSelect(ctx, view, best) {
     ctx.fillStyle = COLOUR.creamDark;
     ctx.fillRect(0, 0, view.w, view.h);
+    const { jobs, rooms, porters } = NM.jobs.houseTotals();
     const done = NM.jobList.filter((job) => best[job.id]).length;
-    NM.drawPanel.drawTopBar(ctx, view.w, 84, 'CHOOSE A JOB', `${done} of ${NM.jobList.length} jobs done`);
+    NM.drawPanel.drawTopBar(ctx, view.w, 84, 'CHOOSE A JOB', `${done} of ${jobs} jobs done, ${rooms} rooms, ${porters} porters`);
     NM.jobList.forEach((job, i) => drawJobCard(ctx, job, i, best[job.id], 18 + i * 420, 98, 404, 630));
     button(ctx, 'C  Codex', 'KeyC', 440, 738, 190, 52, COLOUR.paper);
     button(ctx, 'Esc  Title', 'Escape', 650, 738, 190, 52, COLOUR.paper);
