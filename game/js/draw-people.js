@@ -21,77 +21,106 @@ globalThis.NM = globalThis.NM || {};
     ctx.restore();
   }
 
+  const SKIN = '#ffd9bd';
+  const HAIR = '#4b2430';
+  const PEAK = '#6d1c14';
+
   function arm(ctx, fromY, toX, toY, colour, thick) {
     ctx.strokeStyle = colour;
     ctx.lineWidth = thick;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(-2, fromY);
-    ctx.quadraticCurveTo(10, fromY * 1.25, toX, toY);
+    ctx.moveTo(-4, fromY);
+    ctx.quadraticCurveTo(12, fromY * 1.3, toX, toY);
     ctx.stroke();
   }
 
-  // What each kind holds or sits on. "under" is drawn below the body, "over" above the arms.
+  // What each kind holds or sits on. "under" is drawn below the body, "over" in the hands.
   const KIT = {
-    walker: {
-      hands: [[18, -22], [26, 20]],
+    walker: { // leans on a long feather duster
+      shoulders: 33,
+      hands: [[20, -25], [27, 22]],
       under() {},
       over(ctx) {
-        ctx.strokeStyle = COLOUR.porterDark;
+        ctx.strokeStyle = PEAK;
         ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.moveTo(20, 20);
-        ctx.lineTo(40, 22);
+        ctx.moveTo(12, 22);
+        ctx.lineTo(50, 22);
         ctx.stroke();
-        for (const [x, y, r] of [[44, 14, 8], [44, 30, 8], [54, 22, 10], [46, 22, 9], [60, 13, 6], [60, 31, 6]]) {
-          ellipse(ctx, x, y, r + 2, r + 2, COLOUR.paper);
-          ellipse(ctx, x, y, r, r, COLOUR.porterPale);
+        for (const turn of [-0.8, -0.4, 0, 0.4, 0.8]) {
+          ctx.save();
+          ctx.translate(42, 22);
+          ctx.rotate(turn);
+          ellipse(ctx, 14, 0, 16, 6, COLOUR.paper);
+          ellipse(ctx, 14, 0, 13, 3.5, COLOUR.porterPale);
+          ctx.restore();
         }
       },
     },
-    sitter: {
-      hands: [[16, -20], [16, 20]],
+    sitter: { // broad, in an armchair, hands on the arm rests
+      shoulders: 31,
+      hands: [[20, -33], [20, 33]],
       under(ctx) {
-        block(ctx, -32, -36, 62, 72, COLOUR.paper, 12);
-        block(ctx, -28, -32, 54, 64, COLOUR.porterDark, 9);
-        block(ctx, -40, -38, 18, 76, COLOUR.paper, 8);
-        block(ctx, -37, -35, 12, 70, '#9c3322', 6);
+        block(ctx, -36, -46, 64, 92, COLOUR.paper, 14);
+        block(ctx, -32, -42, 56, 84, '#8f2f22', 10);
+        block(ctx, -12, -26, 36, 52, COLOUR.porterPale, 6);
+        block(ctx, -32, -42, 14, 84, PEAK, 7);
       },
       over() {},
     },
-    counter: {
-      hands: [[24, -13], [24, 13]],
+    counter: { // narrow, elbows in, reading a clipboard
+      shoulders: 27,
+      hands: [[30, -18], [30, 18]],
       under() {},
       over(ctx) {
-        block(ctx, 20, -20, 34, 40, COLOUR.porterDark, 4);
-        block(ctx, 24, -16, 26, 32, COLOUR.paper, 2);
-        block(ctx, 46, -8, 8, 16, COLOUR.porterPale, 3);
-        for (const x of [29, 35, 41]) block(ctx, x, -11, 3, 22, COLOUR.porterDark);
+        block(ctx, 24, -19, 34, 38, COLOUR.paper, 5);
+        block(ctx, 27, -16, 28, 32, PEAK, 3);
+        block(ctx, 30, -13, 22, 26, COLOUR.paper, 1);
+        for (const x of [34, 40, 46]) block(ctx, x, -9, 2.5, 18, PEAK);
       },
     },
   };
 
-  // A porter from above, looking along +x: shoulders, arms, what they carry, head and peaked cap.
+  // The head from above: hair at the back, ears, a flat cap and its dark peak pointing ahead.
+  function drawHead(ctx) {
+    ellipse(ctx, 0, 0, 19, 20, COLOUR.paper);
+    ellipse(ctx, 10, 0, 18, 18, COLOUR.paper);
+    for (const side of [-16, 16]) ellipse(ctx, 0, side, 4, 3.5, SKIN);
+    ellipse(ctx, -4, 0, 14, 15, HAIR);
+    ellipse(ctx, 10, 0, 15, 14.5, PEAK);
+    ellipse(ctx, 3, 0, 14, 16, COLOUR.porter);
+    ctx.strokeStyle = PEAK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (const side of [-1, 1]) {
+      ctx.moveTo(-9, side * 4);
+      ctx.quadraticCurveTo(4, side * 6, 14, side * 9);
+    }
+    ctx.stroke();
+  }
+
+  // A porter from above, looking along +x: coat shoulders, two sleeves, two hands, head and cap.
   function drawPorterBody(ctx, porter, size = 1) {
     const kit = KIT[porter.kind];
+    const wide = kit.shoulders;
     ctx.save();
     ctx.translate(porter.x, porter.y);
     ctx.rotate(porter.facing);
     ctx.scale(size, size);
     withShadow(ctx, 6, () => {
       kit.under(ctx);
-      ellipse(ctx, -1, 0, 20, 34, COLOUR.paper);
-      for (const [x, y] of kit.hands) arm(ctx, Math.sign(y) * 24, x, y, COLOUR.paper, 18);
+      block(ctx, -18, -wide - 4, 30, wide * 2 + 8, COLOUR.paper, 15);
+      for (const [x, y] of kit.hands) arm(ctx, Math.sign(y) * (wide - 7), x, y, COLOUR.paper, 20);
     });
-    for (const [x, y] of kit.hands) arm(ctx, Math.sign(y) * 24, x, y, COLOUR.porterDark, 12);
-    ellipse(ctx, -1, 0, 16, 30, COLOUR.porterDark);
-    ellipse(ctx, -3, 0, 11, 22, COLOUR.porter);
-    for (const [x, y] of kit.hands) ellipse(ctx, x, y, 6, 6, COLOUR.porterPale);
+    for (const [x, y] of kit.hands) arm(ctx, Math.sign(y) * (wide - 7), x, y, COLOUR.porterDark, 13);
+    block(ctx, -14, -wide, 22, wide * 2, COLOUR.porterDark, 11);
     kit.over(ctx);
-    ellipse(ctx, 4, 0, 17, 17, COLOUR.paper);
-    ellipse(ctx, 12, 0, 13, 13, COLOUR.porterDark); // the peak of the cap
-    ellipse(ctx, 2, 0, 14, 14, COLOUR.porter);
-    ellipse(ctx, 2, 0, 4, 4, COLOUR.porterDark);
+    for (const [x, y] of kit.hands) {
+      ellipse(ctx, x, y, 7.5, 7, PEAK);
+      ellipse(ctx, x, y, 6, 5.5, SKIN);
+    }
+    drawHead(ctx);
     ctx.restore();
   }
 
