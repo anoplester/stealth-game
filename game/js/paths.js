@@ -2,8 +2,8 @@
 globalThis.NM = globalThis.NM || {};
 
 (function (NM) {
-  const CELL = 32;
-  const BODY = 24; // half a porter's width
+  const CELL = 20;
+  const BODY = 22; // half a porter's width
 
   function grow(rect, by) {
     return { x: rect.x - by, y: rect.y - by, w: rect.w + by * 2, h: rect.h + by * 2 };
@@ -11,7 +11,7 @@ globalThis.NM = globalThis.NM || {};
 
   function obstaclesFor(game) {
     const things = game.objects.filter((o) => !o.carried).map((o) => ({ x: o.x - 14, y: o.y - 14, w: 28, h: 28 }));
-    return game.walls.concat(game.covers.map(NM.cover.coverRect), things).map((r) => grow(r, BODY - 4));
+    return game.walls.concat(game.covers.map(NM.cover.coverRect), NM.building.decorRects(game), things).map((r) => grow(r, BODY - 4));
   }
 
   function isInside(point, rect) {

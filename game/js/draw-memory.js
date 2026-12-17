@@ -16,14 +16,13 @@ globalThis.NM = globalThis.NM || {};
 
   function drawRemembered(ctx, porter, game) {
     ctx.save();
-    ctx.globalAlpha = 0.9;
     for (const entry of NM.memory.rememberedInView(porter, game)) {
       if (entry.missing) continue;
       if (entry.type === 'object') {
-        NM.drawObjects.outlineObject(ctx, entry.kind, entry.x, entry.y, 1.4, COLOUR.porterDark, 4.5, [10, 6]);
+        NM.drawObjects.outlineObject(ctx, entry.kind, entry.x, entry.y, 1.42, COLOUR.remembered, 3.5, [9, 7]);
       } else {
         const { w, h } = NM.cover.KINDS[entry.kind];
-        outlineBox(ctx, entry.x, entry.y, w + 18, h + 18, COLOUR.porterDark, 4.5, [10, 6]);
+        outlineBox(ctx, entry.x, entry.y, w + 18, h + 18, COLOUR.remembered, 3.5, [9, 7]);
       }
     }
     ctx.restore();
@@ -75,9 +74,11 @@ globalThis.NM = globalThis.NM || {};
   function drawThought(ctx, porter) {
     const entry = porter.noticed;
     // Beside the porter, on the side away from the gap, so neither the arrow nor the name is covered.
-    const side = entry.x >= porter.x && porter.x > 220 ? -1 : 1;
+    const awayFromGap = entry.x >= porter.x ? -1 : 1;
+    const fits = porter.x + awayFromGap * 205 > 20 && porter.x + awayFromGap * 205 < NM.building.WIDTH - 20;
+    const side = fits ? awayFromGap : -awayFromGap;
     const x = porter.x + side * 134;
-    const y = Math.max(162, porter.y - 20);
+    const y = Math.max(86, porter.y - 14);
     withShadow(ctx, 6, () => {
       ctx.fillStyle = COLOUR.paper;
       roundedRect(ctx, x - 68, y - 50, 136, 100, 34);
@@ -89,7 +90,7 @@ globalThis.NM = globalThis.NM || {};
       }
     });
     if (entry.type === 'object') NM.drawObjects.drawObject(ctx, entry.kind, x - 22, y, 1.1);
-    else NM.drawRoom.drawCover(ctx, { kind: entry.kind, x: x - 22, y, w: 60, h: 60 });
+    else NM.drawCover.drawCover(ctx, { kind: entry.kind, x: x - 22, y }, 0.8);
     text(ctx, '?', x + 36, y + 3, 72, COLOUR.missing, 'center', '900');
   }
 

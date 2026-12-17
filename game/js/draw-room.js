@@ -1,128 +1,139 @@
-// Room: floor, rug, walls, the exit, and the four kinds of cover.
+// Room: floors, window light, shade, walls, vault doors and the exit. The parts that never
+// change are painted once and kept as a picture.
 globalThis.NM = globalThis.NM || {};
 
 (function (NM) {
-  const { COLOUR, withShadow, roundedRect, text } = NM.paper;
+  const { COLOUR, withShadow, text, block } = NM.paper;
+  const kept = new Map();
 
-  function drawFloor(ctx, game) {
-    ctx.fillStyle = COLOUR.cream;
-    ctx.fillRect(0, 0, game.width, game.height);
-    ctx.strokeStyle = COLOUR.creamDark;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let row = 0; row * 64 + game.wall < game.height; row++) {
-      const y = row * 64 + game.wall;
-      ctx.moveTo(0, y);
-      ctx.lineTo(game.width, y);
-      for (let x = row % 2 ? 220 : 90; x < game.width; x += 260) {
-        ctx.moveTo(x, y);
-        ctx.lineTo(x, y + 64);
-      }
-    }
-    ctx.stroke();
-    for (const rug of game.job.rugs) {
-      withShadow(ctx, 3, () => {
-        ctx.fillStyle = COLOUR.rug;
-        roundedRect(ctx, rug.x, rug.y, rug.w, rug.h, 10);
-        ctx.fill();
-      });
-      ctx.strokeStyle = COLOUR.rugDark;
-      ctx.lineWidth = 5;
-      roundedRect(ctx, rug.x + 14, rug.y + 14, rug.w - 28, rug.h - 28, 6);
-      ctx.stroke();
-    }
-  }
-
-  function drawWalls(ctx, game) {
-    const solid = game.walls.filter((w) => !w.door);
-    withShadow(ctx, 8, () => {
-      ctx.fillStyle = COLOUR.wall;
-      ctx.beginPath();
-      for (const w of solid) ctx.rect(w.x, w.y, w.w, w.h);
-      ctx.fill();
-    });
-    ctx.fillStyle = COLOUR.wallTop;
-    for (const w of solid) ctx.fillRect(w.x + 5, w.y + 5, w.w - 10, w.h - 10);
-  }
-
-  function drawExit(ctx, game) {
-    const { from, to } = game.job.exit;
-    const middle = (from + to) / 2;
-    const shut = game.shutFor > 0;
-    withShadow(ctx, 5, () => {
-      ctx.fillStyle = shut ? COLOUR.ink : COLOUR.exit;
-      roundedRect(ctx, game.width - 168, from, 168, to - from, 8);
-      ctx.fill();
-    });
-    const colour = shut ? COLOUR.paper : COLOUR.ink;
-    text(ctx, shut ? 'SHUT' : 'EXIT', game.width - 88, middle - 20, 52, colour, 'center');
-    ctx.strokeStyle = colour;
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.moveTo(game.width - 140, middle + 34);
-    ctx.lineTo(game.width - 44, middle + 34);
-    ctx.moveTo(game.width - 62, middle + 16);
-    ctx.lineTo(game.width - 40, middle + 34);
-    ctx.lineTo(game.width - 62, middle + 52);
-    ctx.stroke();
-  }
-
-  const DRAW_COVER = {
-    crate(ctx, w, h) {
-      ctx.fillStyle = COLOUR.woodDark;
-      ctx.fillRect(-w / 2, -h / 2, w, h);
-      ctx.fillStyle = COLOUR.wood;
-      for (let i = 0; i < 3; i++) ctx.fillRect(-w / 2 + 7, -h / 2 + 7 + i * 22, w - 14, 19);
-      ctx.strokeStyle = COLOUR.woodDark;
-      ctx.lineWidth = 9;
-      ctx.beginPath();
-      ctx.moveTo(-w / 2 + 8, h / 2 - 8);
-      ctx.lineTo(w / 2 - 8, -h / 2 + 8);
-      ctx.stroke();
-    },
-    wardrobe(ctx, w, h) {
-      ctx.fillStyle = COLOUR.blueDark;
-      ctx.fillRect(-w / 2, -h / 2, w, h);
-      ctx.fillStyle = COLOUR.blue;
-      ctx.fillRect(-w / 2 + 6, -h / 2 + 6, w / 2 - 9, h - 12);
-      ctx.fillRect(3, -h / 2 + 6, w / 2 - 9, h - 12);
-      ctx.fillStyle = COLOUR.exit;
-      ctx.fillRect(-12, -6, 6, 14);
-      ctx.fillRect(6, -6, 6, 14);
-    },
-    screen(ctx, w, h) {
-      const fold = h / 4;
-      ctx.lineWidth = 13;
-      ctx.lineCap = 'round';
-      for (let i = 0; i < 4; i++) {
-        ctx.strokeStyle = i % 2 ? COLOUR.green : COLOUR.greenDark;
-        ctx.beginPath();
-        ctx.moveTo(i % 2 ? 9 : -9, -h / 2 + 6 + i * (fold - 3));
-        ctx.lineTo(i % 2 ? -9 : 9, -h / 2 + 6 + (i + 1) * (fold - 3));
-        ctx.stroke();
+  const FLOOR = {
+    planks(ctx, w, h) {
+      for (let row = 0; row * 62 < h; row++) {
+        ctx.rect(0, row * 62, w, 0);
+        for (let x = row % 2 ? 210 : 80; x < w; x += 250) ctx.rect(x, row * 62, 0, 62);
       }
     },
-    plant(ctx, w) {
-      for (let ring = 0; ring < 2; ring++) {
-        ctx.fillStyle = ring ? COLOUR.green : COLOUR.greenDark;
-        const reach = ring ? w * 0.42 : w * 0.62;
-        for (let i = 0; i < 8; i++) {
-          ctx.beginPath();
-          const angle = (i + ring / 2) * Math.PI / 4;
-          ctx.ellipse(Math.cos(angle) * reach / 2, Math.sin(angle) * reach / 2, reach / 2, 9, angle, 0, Math.PI * 2);
-          ctx.fill();
-        }
+    tiles(ctx, w, h) {
+      for (let x = 0; x < w; x += 70) ctx.rect(x, 0, 0, h);
+      for (let y = 0; y < h; y += 70) ctx.rect(0, y, w, 0);
+    },
+    slabs(ctx, w, h) {
+      for (let row = 0; row * 96 < h; row++) {
+        ctx.rect(0, row * 96, w, 0);
+        for (let x = row % 2 ? 70 : 0; x < w; x += 140) ctx.rect(x, row * 96, 0, 96);
       }
     },
   };
 
-  function drawCover(ctx, cover) {
+  function tracePatch(ctx, p) {
+    const lean = p.lean || 0;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + p.w, p.y);
+    ctx.lineTo(p.x + p.w + lean, p.y + p.h);
+    ctx.lineTo(p.x + lean, p.y + p.h);
+    ctx.closePath();
+  }
+
+  function drawLight(ctx, job) {
     ctx.save();
-    ctx.translate(cover.x, cover.y);
-    withShadow(ctx, 9, () => DRAW_COVER[cover.kind](ctx, cover.w, cover.h));
-    DRAW_COVER[cover.kind](ctx, cover.w, cover.h);
+    for (const patch of job.shade) {
+      ctx.fillStyle = 'rgba(84, 104, 214, 0.27)';
+      tracePatch(ctx, patch);
+      ctx.fill();
+    }
+    for (const patch of job.bright) {
+      ctx.fillStyle = 'rgba(255, 240, 120, 0.8)';
+      tracePatch(ctx, patch);
+      ctx.fill();
+      // The shadow of the window bars.
+      ctx.strokeStyle = 'rgba(160, 130, 60, 0.4)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      const lean = patch.lean || 0;
+      ctx.moveTo(patch.x + patch.w / 2, patch.y);
+      ctx.lineTo(patch.x + patch.w / 2 + lean, patch.y + patch.h);
+      ctx.moveTo(patch.x + lean / 2, patch.y + patch.h / 2);
+      ctx.lineTo(patch.x + patch.w + lean / 2, patch.y + patch.h / 2);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
-  NM.drawRoom = { drawFloor, drawWalls, drawExit, drawCover };
+  function drawWalls(ctx, walls, colours) {
+    const solid = walls.filter((w) => !w.door);
+    withShadow(ctx, 8, () => {
+      ctx.fillStyle = colours.wall;
+      ctx.beginPath();
+      for (const w of solid) ctx.rect(w.x, w.y, w.w, w.h);
+      ctx.fill();
+    });
+    for (const w of solid) block(ctx, w.x + 4, w.y + 4, w.w - 8, w.h - 8, colours.wallTop, 2);
+  }
+
+  function paintBuilding(ctx, job) {
+    const { WIDTH, HEIGHT, buildWalls } = NM.building;
+    block(ctx, 0, 0, WIDTH, HEIGHT, job.colours.floor);
+    ctx.strokeStyle = job.colours.line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    FLOOR[job.floor](ctx, WIDTH, HEIGHT);
+    ctx.stroke();
+    NM.drawDecor.drawDecor(ctx, job);
+    drawLight(ctx, job);
+    drawWalls(ctx, buildWalls(job).walls, job.colours);
+  }
+
+  function drawBuilding(ctx, job) {
+    const { WIDTH, HEIGHT } = NM.building;
+    const scale = Math.max(1, ctx.getTransform().a);
+    const key = `${job.id} ${scale}`;
+    if (!kept.has(key)) {
+      const picture = document.createElement('canvas');
+      picture.width = Math.ceil(WIDTH * scale);
+      picture.height = Math.ceil(HEIGHT * scale);
+      const pictureCtx = picture.getContext('2d');
+      pictureCtx.scale(scale, scale);
+      paintBuilding(pictureCtx, job);
+      kept.set(key, picture);
+    }
+    ctx.drawImage(kept.get(key), 0, 0, WIDTH, HEIGHT);
+  }
+
+  function drawVaultDoors(ctx, game) {
+    for (const door of game.vaultDoors) {
+      const open = door.openFor > 0;
+      const h = open ? 16 : door.h;
+      withShadow(ctx, 5, () => block(ctx, door.x - 3, door.y, door.w + 6, h, '#66717f', 3));
+      if (open) continue;
+      for (let y = 12; y < door.h - 6; y += 22) block(ctx, door.x + 5, door.y + y, 10, 10, '#dfe5ec', 5);
+    }
+  }
+
+  function drawExit(ctx, job, shut) {
+    const { WIDTH } = NM.building;
+    const { from, to } = job.exit;
+    const middle = (from + to) / 2;
+    const colour = shut ? COLOUR.paper : COLOUR.ink;
+    withShadow(ctx, 5, () => block(ctx, WIDTH - 166, from, 166, to - from, shut ? COLOUR.ink : COLOUR.exit, 8));
+    text(ctx, shut ? 'SHUT' : 'EXIT', WIDTH - 84, middle - 20, 58, colour, 'center');
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    if (shut) {
+      ctx.moveTo(WIDTH - 110, middle + 20);
+      ctx.lineTo(WIDTH - 62, middle + 52);
+      ctx.moveTo(WIDTH - 62, middle + 20);
+      ctx.lineTo(WIDTH - 110, middle + 52);
+    } else {
+      ctx.moveTo(WIDTH - 140, middle + 36);
+      ctx.lineTo(WIDTH - 44, middle + 36);
+      ctx.moveTo(WIDTH - 62, middle + 18);
+      ctx.lineTo(WIDTH - 40, middle + 36);
+      ctx.lineTo(WIDTH - 62, middle + 54);
+    }
+    ctx.stroke();
+  }
+
+  NM.drawRoom = { drawBuilding, drawVaultDoors, drawExit };
 })(globalThis.NM);

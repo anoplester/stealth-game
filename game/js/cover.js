@@ -6,7 +6,7 @@ globalThis.NM = globalThis.NM || {};
   const KINDS = {
     crate: { name: 'Crate', w: 78, h: 78, pushable: true, hideInside: false },
     wardrobe: { name: 'Wardrobe', w: 128, h: 62, pushable: false, hideInside: true },
-    screen: { name: 'Folding screen', w: 30, h: 168, pushable: false, hideInside: false },
+    screen: { name: 'Folding screen', w: 150, h: 56, pushable: false, hideInside: false },
     plant: { name: 'Plant', w: 60, h: 60, pushable: false, hideInside: false },
   };
   const PUSH_SPEED = 70;
@@ -21,7 +21,7 @@ globalThis.NM = globalThis.NM || {};
   }
 
   function sightBlockers(game) {
-    return game.walls.concat(game.covers.map(coverRect));
+    return game.walls.concat(NM.building.shutDoors(game), game.covers.map(coverRect));
   }
 
   function overlaps(a, b) {
@@ -37,6 +37,7 @@ globalThis.NM = globalThis.NM || {};
     const moved = { ...cover, x: cover.x + along.x * PUSH_SPEED * dt, y: cover.y + along.y * PUSH_SPEED * dt };
     const rect = coverRect(moved);
     const inTheWay = game.walls
+      .concat(NM.building.shutDoors(game), NM.building.decorRects(game))
       .concat(game.covers.filter((c) => c !== cover).map(coverRect))
       .concat(game.objects.filter((o) => !o.carried).map(objectRect))
       .concat(game.porters.map((p) => ({ x: p.x - 22, y: p.y - 22, w: 44, h: 44 })));

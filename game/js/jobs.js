@@ -1,77 +1,68 @@
-// Jobs: the rooms as data, and turning one into a running game.
+// Jobs: starts a job, moves it forward, keeps the last doorway, and grades the finished work.
 globalThis.NM = globalThis.NM || {};
 
 (function (NM) {
-  const WIDTH = 960;
-  const HEIGHT = 704;
-  const WALL = 32;
-
-  const JOBS = [
-    {
-      id: 'clock-room', name: 'The Clock Room',
-      start: { x: 76, y: 632 },
-      exit: { side: 'right', from: 520, to: 650 },
-      rugs: [{ x: 330, y: 176, w: 300, h: 330 }],
-      covers: [
-        { id: 'wardrobe', kind: 'wardrobe', x: 118, y: 70 },
-        { id: 'screen', kind: 'screen', x: 560, y: 122 },
-        { id: 'crate-a', kind: 'crate', x: 592, y: 414 },
-        { id: 'crate-b', kind: 'crate', x: 130, y: 545 },
-        { id: 'plant', kind: 'plant', x: 880, y: 390 },
-      ],
-      objects: [
-        { id: 'clock', kind: 'clock', x: 450, y: 345, wanted: true },
-        { id: 'gramophone', kind: 'gramophone', x: 470, y: 222 },
-        { id: 'globe', kind: 'globe', x: 396, y: 450, wanted: true },
-        { id: 'vase', kind: 'vase', x: 672, y: 108, wanted: true },
-        { id: 'lamp', kind: 'lamp', x: 660, y: 232 },
-        { id: 'chair', kind: 'chair', x: 530, y: 612 },
-      ],
-      porters: [
-        {
-          id: 'grubb', name: 'Grubb', kind: 'walker', x: 236, y: 140, facing: 1.57,
-          stops: [
-            { x: 236, y: 140, wait: 1.6, look: 0.2 },
-            { x: 236, y: 290, wait: 2.6, look: 0.24 },
-            { x: 236, y: 470, wait: 1.8, look: 0.3 },
-          ],
-        },
-        {
-          id: 'mabel', name: 'Mabel', kind: 'sitter', x: 838, y: 136, facing: 3, range: 345,
-          stops: [
-            { x: 838, y: 136, wait: 9, look: 3.0 },
-            { x: 838, y: 136, wait: 3, look: 1.6 },
-          ],
-        },
-      ],
-    },
+  const GRADES = [
+    { letter: 'A', words: 'Nothing moved', fits: (g) => g.notices === 0 && g.alarms === 0 && g.timesCaught === 0 },
+    { letter: 'B', words: 'A few raised eyebrows', fits: (g) => g.alarms === 0 && g.timesCaught === 0 },
+    { letter: 'C', words: 'A noisy exit', fits: (g) => g.timesCaught <= 1 },
+    { letter: 'D', words: 'They know your face', fits: () => true },
   ];
-
-  // The outside walls, with a doorway left open for the exit.
-  function buildWalls(exit) {
-    return [
-      { x: 0, y: 0, w: WIDTH, h: WALL },
-      { x: 0, y: HEIGHT - WALL, w: WIDTH, h: WALL },
-      { x: 0, y: 0, w: WALL, h: HEIGHT },
-      { x: WIDTH - WALL, y: 0, w: WALL, h: exit.from },
-      { x: WIDTH - WALL, y: exit.to, w: WALL, h: HEIGHT - exit.to },
-      { x: WIDTH - 6, y: exit.from, w: 6, h: exit.to - exit.from, door: true },
-    ];
-  }
 
   function startJob(job) {
     const game = {
-      job, width: WIDTH, height: HEIGHT, wall: WALL, time: 0,
-      walls: buildWalls(job.exit),
+      job, width: NM.building.WIDTH, height: NM.building.HEIGHT, time: 0,
+      ...NM.building.buildWalls(job),
       covers: job.covers.map(NM.cover.createCover),
       objects: job.objects.map((o) => ({ ...o, carried: false })),
-      spots: job.objects.map((o) => ({ x: o.x, y: o.y })),
+      spots: job.objects.map(({ x, y, kind }) => ({ x, y, kind })),
       porters: job.porters.map(NM.porters.createPorter),
       player: NM.player.createPlayer(job.start),
-      houseAlarm: 0, shutFor: 0, nearMisses: 0, nearMissShownFor: 0, caught: false, won: false,
+      tools: job.tools.map((t) => ({ ...t })), toolIndex: 0, message: null,
+      houseAlarm: 0, shutFor: 0, seenBy: null, nearMisses: 0, nearMissShownFor: 0,
+      notices: 0, alarms: 0, timesCaught: 0, caughtBy: null, won: false,
+      footsteps: [], sounds: [], pushedAt: -1, lastDoorway: null, checkpoint: null,
     };
     for (const porter of game.porters) NM.memory.learnRound(porter, game);
+    saveCheckpoint(game, job.start);
     return game;
+  }
+
+  function saveCheckpoint(game, place) {
+    game.checkpoint = {
+      x: place.x, y: place.y,
+      objects: game.objects.map((o) => ({ ...o })),
+      covers: game.covers.map((c) => ({ ...c })),
+      carrying: game.player.carrying.map((o) => o.id),
+      tools: game.tools.map((t) => ({ ...t })),
+    };
+  }
+
+  // Every doorway the player walks through becomes the place to restart from.
+  function watchDoorways(game) {
+    const doorway = game.doorways.find((d) => NM.building.contains(d, game.player));
+    if (!doorway || doorway === game.lastDoorway) return;
+    if (game.porters.some((p) => p.state === NM.porters.STATE.ALARM)) return;
+    game.lastDoorway = doorway;
+    saveCheckpoint(game, NM.building.centreOf(doorway));
+  }
+
+  // Being caught costs the grade, not the job: back to the last doorway, porters back on their rounds.
+  function returnToDoorway(game) {
+    const saved = game.checkpoint;
+    game.objects = saved.objects.map((o) => ({ ...o }));
+    game.covers = saved.covers.map((c) => ({ ...c }));
+    game.tools = saved.tools.map((t) => ({ ...t }));
+    game.player = NM.player.createPlayer(saved);
+    game.player.carrying = saved.carrying.map((id) => game.objects.find((o) => o.id === id));
+    game.player.unseenFor = 2.5;
+    game.porters = game.porters.map((old) => {
+      const porter = NM.porters.createPorter(game.job.porters.find((p) => p.id === old.id));
+      porter.memory = old.memory;
+      NM.memory.forgiveGaps(porter, game);
+      return porter;
+    });
+    Object.assign(game, { caughtBy: null, shutFor: 0, houseAlarm: 0, seenBy: null, footsteps: [], message: null });
   }
 
   function wantedCounts(game) {
@@ -79,17 +70,34 @@ globalThis.NM = globalThis.NM || {};
     return { total: wanted.length, carried: wanted.filter((o) => o.carried).length };
   }
 
+  function gradeOf(game) {
+    return GRADES.find((grade) => grade.fits(game));
+  }
+
+  function tryExit(game) {
+    if (game.player.x < NM.building.WIDTH - NM.building.WALL - 4) return;
+    const { total, carried } = wantedCounts(game);
+    if (NM.detection.isExitShut(game)) game.message = { words: 'The exit is shut', time: 1 };
+    else if (carried < total) game.message = { words: `${total - carried} still to find`, time: 1 };
+    else game.won = true;
+  }
+
   function updateGame(game, input, dt) {
     game.time += dt;
     NM.player.movePlayer(game, input, dt);
     for (const porter of game.porters) NM.porters.updatePorter(porter, game, dt);
+    NM.building.updateVaultDoors(game, dt);
     NM.detection.updateDetection(game, dt);
-    if (game.caught) return startJob(game.job);
-    const { total, carried } = wantedCounts(game);
-    const atExit = game.player.x > WIDTH - WALL - 4 && game.shutFor === 0;
-    if (atExit && carried === total) game.won = true;
-    return game;
+    for (const step of game.footsteps) step.age += dt;
+    game.footsteps = game.footsteps.filter((s) => s.age < 1);
+    if (game.message && (game.message.time -= dt) <= 0) game.message = null;
+    if (game.caughtBy) {
+      game.timesCaught += 1;
+      return;
+    }
+    watchDoorways(game);
+    tryExit(game);
   }
 
-  NM.jobs = { JOBS, WALL, startJob, updateGame, wantedCounts };
+  NM.jobs = { GRADES, startJob, updateGame, returnToDoorway, wantedCounts, gradeOf };
 })(globalThis.NM);

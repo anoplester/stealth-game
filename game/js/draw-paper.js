@@ -4,7 +4,7 @@ globalThis.NM = globalThis.NM || {};
 (function (NM) {
   const COLOUR = {
     ink: '#2b2142', paper: '#fffaf0', cream: '#f7e9cc', creamDark: '#ead6ae',
-    wall: '#55356b', wallTop: '#6d4887', rug: '#cfc8ec', rugDark: '#a197d3', mustard: '#e9b648',
+    porterPale: '#ffc3b3', remembered: '#1d2b5c', mustard: '#e9b648',
     porter: '#ff7358', porterDark: '#c9452e', player: '#0aa79d', playerDark: '#056b66',
     missing: '#d0021b', blue: '#3d62b3', blueDark: '#294585', green: '#5b9e3f', greenDark: '#3c7327',
     wood: '#b97c43', woodDark: '#8a5629', exit: '#ffd94a',
@@ -48,5 +48,23 @@ globalThis.NM = globalThis.NM || {};
     text(ctx, words, x, y + 1, size, colour, 'center');
   }
 
-  NM.paper = { COLOUR, FONT, withShadow, roundedRect, text, tag };
+  function ellipse(ctx, x, y, rx, ry, colour, turn = 0) {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, turn, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function block(ctx, x, y, w, h, colour, radius = 0) {
+    ctx.fillStyle = colour;
+    roundedRect(ctx, x, y, w, h, radius);
+    ctx.fill();
+  }
+
+  // A sheet of coloured paper with a shadow, used for cards and panels.
+  function sheet(ctx, x, y, w, h, colour, radius = 12) {
+    withShadow(ctx, 4, () => block(ctx, x, y, w, h, colour, radius));
+  }
+
+  NM.paper = { COLOUR, FONT, withShadow, roundedRect, text, tag, ellipse, block, sheet };
 })(globalThis.NM);

@@ -57,6 +57,23 @@ globalThis.NM = globalThis.NM || {};
         lines(ctx, COLOUR.exit, 4, 'M-6 -15 L10 -27 M10 -27 C22 -20 26 -8 23 2');
       },
     },
+    chest: {
+      path: 'M-30 28 L-30 -8 C-30 -24 -18 -26 0 -26 C18 -26 30 -24 30 -8 L30 28 Z', fill: COLOUR.woodDark,
+      details(ctx) {
+        ctx.fillStyle = COLOUR.wood;
+        ctx.fillRect(-24, 4, 48, 18);
+        lines(ctx, COLOUR.mustard, 5, 'M-29 -2 L29 -2 M-17 -22 L-17 26 M17 -22 L17 26');
+        dots(ctx, COLOUR.exit, [[0, 2, 7]]);
+        dots(ctx, COLOUR.ink, [[0, 3, 3]]);
+      },
+    },
+    teapot: {
+      path: 'M-18 -12 C-10 -20 -6 -20 -5 -26 L5 -26 C6 -20 10 -20 17 -12 L28 -18 L31 -12 L21 6 C22 18 16 26 10 28 L-12 28 C-18 26 -22 20 -22 14 C-36 12 -34 -12 -18 -12 Z', fill: '#8e4fa8',
+      details(ctx) {
+        lines(ctx, COLOUR.paper, 4, 'M-14 -8 L14 -8');
+        dots(ctx, COLOUR.exit, [[-8, 8, 4], [4, 8, 4], [-2, 18, 4], [0, -22, 4]]);
+      },
+    },
     chair: {
       path: 'M-18 -28 L18 -28 L18 2 L22 2 L22 28 L14 28 L14 14 L-14 14 L-14 28 L-22 28 L-22 2 L-18 2 Z', fill: COLOUR.greenDark,
       details(ctx) {

@@ -3,6 +3,7 @@ globalThis.NM = globalThis.NM || {};
 
 (function (NM) {
   const SAME_PLACE = 30; // a thing this close to its remembered spot has not moved
+  const PAPER_SHOWS = 105; // closer than this, a porter can tell a forgery is only paper
   const DOUBT_SECONDS = { gap: 0.4, poorMatch: 2.6 };
 
   // Which things could pass for each other: the same kind fools a porter, the same family buys time.
@@ -32,11 +33,12 @@ globalThis.NM = globalThis.NM || {};
   }
 
   // At the start of a job a porter knows everything they can see from the stops on their round.
+  // Counters have it all written down.
   function learnRound(porter, game) {
     const blockers = NM.cover.sightBlockers(game);
     const stops = porter.stops.length ? porter.stops : [porter];
     porter.memory = thingsStandingIn(game)
-      .filter(({ thing }) => stops.some((stop) =>
+      .filter(({ thing }) => porter.kind === 'counter' || stops.some((stop) =>
         Math.hypot(stop.x - thing.x, stop.y - thing.y) < porter.range &&
         NM.sight.hasClearLine(stop, thing, blockers.filter((b) => b.id !== thing.id))))
       .map(recordThing);
@@ -51,12 +53,21 @@ globalThis.NM = globalThis.NM || {};
       .map(recordThing);
   }
 
-  function howWrongIsIt(entry, game) {
+  // Before a fresh start, porters let go of every gap except the ones a keeper guards.
+  function forgiveGaps(porter, game) {
+    if (!porter.keepsExit) porter.memory = porter.memory.filter((m) => howWrongIsIt(m, game, porter) === 'right');
+    for (const entry of porter.memory) Object.assign(entry, { doubt: 0, missing: false });
+  }
+
+  // Compares one remembered thing with the room: 'right', 'poorMatch' or 'gap'.
+  function howWrongIsIt(entry, game, porter) {
     if (entry.type === 'cover') {
       return isAt(game.covers.find((c) => c.id === entry.id), entry) ? 'right' : 'gap';
     }
+    if (game.player.sheetedAt && isAt(game.player, entry)) return 'right';
     const there = game.objects.find((o) => !o.carried && isAt(o, entry));
     if (!there) return 'gap';
+    if (there.forged && Math.hypot(porter.x - there.x, porter.y - there.y) < PAPER_SHOWS) return 'poorMatch';
     const quality = matchQuality(entry.kind, there.kind);
     return quality === 1 ? 'right' : quality > 0 ? 'poorMatch' : 'gap';
   }
@@ -71,7 +82,7 @@ globalThis.NM = globalThis.NM || {};
   function noticeChanges(porter, game, dt) {
     let noticed = null;
     for (const entry of rememberedInView(porter, game)) {
-      const problem = howWrongIsIt(entry, game);
+      const problem = howWrongIsIt(entry, game, porter);
       if (problem === 'right') {
         entry.doubt = 0;
         entry.missing = false;
@@ -86,5 +97,5 @@ globalThis.NM = globalThis.NM || {};
     return noticed;
   }
 
-  NM.memory = { matchQuality, isAt, learnRound, acceptNewLayout, howWrongIsIt, rememberedInView, noticeChanges };
+  NM.memory = { matchQuality, isAt, learnRound, acceptNewLayout, forgiveGaps, howWrongIsIt, rememberedInView, noticeChanges };
 })(globalThis.NM);
