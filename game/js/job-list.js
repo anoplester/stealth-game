@@ -55,7 +55,7 @@ globalThis.NM = globalThis.NM || {};
       },
       {
         id: 'mabel', name: 'Mabel', kind: 'sitter', keepsExit: true, range: 450,
-        stops: [{ x: 470, y: 722, look: -1.34, wait: 6.5 }, { x: 470, y: 722, look: -0.16, wait: 2.4 }],
+        stops: [{ x: 470, y: 722, look: -1.34, wait: 6.5 }, { x: 470, y: 722, look: -0.16, wait: 3 }],
       },
       {
         id: 'tilda', name: 'Tilda', kind: 'walker',

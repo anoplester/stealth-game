@@ -54,9 +54,9 @@ globalThis.NM = globalThis.NM || {};
     Object.values(STATE).forEach((state, i) => {
       const x = 18 + i * 312;
       sheet(ctx, x, 558, 300, 168, COLOUR.paper);
-      drawCone(ctx, x + 60, 618, 0.2 + i * 0.18);
-      NM.drawPeople.drawPorterBody(ctx, { kind: 'walker', x: x + 60, y: 618, facing: 0 }, 1.15);
-      tag(ctx, state, x + 206, 618, 31, NM.drawPanel.STATE_COLOUR[state], COLOUR.paper);
+      drawCone(ctx, x + 56, 618, 0.2 + i * 0.18);
+      NM.drawPeople.drawPorterBody(ctx, { kind: 'walker', x: x + 56, y: 618, facing: 0 }, 0.95);
+      tag(ctx, state, x + 210, 618, 31, NM.drawPanel.STATE_COLOUR[state], COLOUR.paper);
       text(ctx, STATE_USE[state], x + 150, 698, 29, COLOUR.ink, 'center');
     });
     NM.drawScreens.button(ctx, 'C  Close', 'KeyC', 545, 738, 190, 52);

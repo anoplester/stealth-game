@@ -28,8 +28,9 @@ class Game:
         self.page = context.new_page()
         self.page.on("console", lambda m: self.problems.append(m.text) if m.type in ("error", "warning") else None)
         self.page.on("pageerror", lambda e: self.problems.append(str(e)))
-        self.page.clock.install()
+        self.page.clock.install(time=0)
         self.page.goto((ROOT / "game" / "index.html").as_uri())
+        self.page.clock.pause_at(60_000 / 1000)  # from here on, time passes only inside wait()
         for name in ("route_planner.js", "routes.js"):
             self.page.add_script_tag(path=str(ROOT / "tools" / name))
         self.held = set()

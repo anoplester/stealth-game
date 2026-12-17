@@ -1,30 +1,23 @@
 // The memory rule, tested on the real game files without a browser.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import vm from 'node:vm';
+import { loadGame, STEP, STILL } from './load-game.ts';
 
-const RULES = ['sight', 'memory', 'porters', 'detection', 'cover', 'paths', 'player', 'jobs'];
-const STILL = { x: 0, y: 0, creep: false };
-
-function loadRules(): any {
-  const context = vm.createContext({});
-  for (const name of RULES) {
-    vm.runInContext(readFileSync(join(import.meta.dirname, '..', 'game', 'js', `${name}.js`), 'utf8'), context);
-  }
-  return (context as any).NM;
+// Keeps the player out of the way, so a test sees only what porters do about the room.
+function hideAway(game: any) {
+  game.player.hiddenIn = game.covers.find((c: any) => c.hideInside);
 }
 
 function newRoom() {
-  const NM = loadRules();
-  const game = NM.jobs.startJob(NM.jobs.JOBS[0]);
+  const { NM } = loadGame();
+  const game = NM.jobs.startJob(NM.jobList[0]);
+  hideAway(game);
   return { NM, game, grubb: game.porters[0], clock: game.objects.find((o: any) => o.id === 'clock') };
 }
 
 function runUntil(NM: any, game: any, seconds: number, test: () => boolean): boolean {
-  for (let t = 0; t < seconds; t += 1 / 60) {
-    NM.jobs.updateGame(game, STILL, 1 / 60);
+  for (let t = 0; t < seconds; t += STEP) {
+    NM.jobs.updateGame(game, STILL, STEP);
     if (test()) return true;
   }
   return false;
@@ -38,13 +31,13 @@ test('an untouched room is never noticed', () => {
 test('a porter notices a missing object they remember, searches, gives up and accepts the new room', () => {
   const { NM, game, grubb, clock } = newRoom();
   clock.carried = true;
-  game.player.hiddenIn = game.covers.find((c: any) => c.hideInside);
+  game.porters = [grubb]; // otherwise Mabel may call him over before he notices by himself
   assert.ok(runUntil(NM, game, 30, () => grubb.noticed?.id === 'clock'), 'never noticed');
   assert.equal(grubb.state, 'Curious');
   assert.ok(runUntil(NM, game, 30, () => grubb.state === 'Searching'), 'never searched');
   assert.ok(runUntil(NM, game, 60, () => grubb.state === 'Calm'), 'never gave up');
   assert.ok(!grubb.memory.some((m: any) => m.id === 'clock'));
-  assert.equal(runUntil(NM, game, 40, () => grubb.state !== 'Calm'), false, 'noticed the same gap twice');
+  assert.equal(runUntil(NM, game, 40, () => grubb.noticed), false, 'noticed the same gap twice');
 });
 
 test('the same kind of object in the gap fools a porter; a wrong one does not', () => {
@@ -74,33 +67,85 @@ test('a pushed crate is noticed', () => {
 
 test('cover stops a porter seeing the player', () => {
   const { NM, game, grubb } = newRoom();
-  Object.assign(grubb, { x: 400, y: 414, facing: 0 });
-  Object.assign(game.player, { x: 690, y: 414 });
+  const crate = game.covers.find((c: any) => c.id === 'crate-a');
+  Object.assign(grubb, { x: crate.x - 200, y: crate.y, facing: 0 });
+  Object.assign(game.player, { x: crate.x + 70, y: crate.y, hiddenIn: null });
   assert.equal(NM.detection.canSeePlayer(grubb, game), false);
-  game.covers = game.covers.filter((c: any) => c.id !== 'crate-a');
+  game.covers = game.covers.filter((c: any) => c !== crate);
   assert.equal(NM.detection.canSeePlayer(grubb, game), true);
+});
+
+test('window light makes the player seen faster than plain floor, and shade slower', () => {
+  const secondsToAlarm = (light: string) => {
+    const { NM, game, grubb } = newRoom();
+    Object.assign(game.player, { x: 180, y: 300, hiddenIn: null });
+    Object.assign(grubb, { x: 180, y: 100, facing: 1.57, stops: [{ x: 180, y: 100, look: 1.57, wait: 99 }], stopIndex: 0 });
+    const everywhere = [{ x: 0, y: 0, w: 1120, h: 820 }];
+    game.job = { ...game.job, bright: light === 'bright' ? everywhere : [], shade: light === 'shade' ? everywhere : [] };
+    assert.ok(runUntil(NM, game, 20, () => grubb.state === 'Alarm'), light);
+    return game.time;
+  };
+  const [bright, plain, shade] = ['bright', 'plain', 'shade'].map(secondsToAlarm);
+  assert.ok(bright < plain && plain < shade, `${bright} ${plain} ${shade}`);
+});
+
+test('a dust sheet in a gap fools a porter, and only works in a gap', () => {
+  const { NM, game, clock, grubb } = newRoom();
+  game.tools = [{ kind: 'sheet' }];
+  game.player.hiddenIn = null;
+  Object.assign(game.player, { x: 700, y: 620 });
+  NM.tools.useTool(game, null);
+  assert.equal(game.player.sheetedAt, null);
+  clock.carried = true;
+  Object.assign(game.player, { x: clock.x + 30, y: clock.y });
+  NM.tools.useTool(game, null);
+  assert.ok(game.player.sheetedAt);
+  assert.equal(runUntil(NM, game, 40, () => game.porters.some((p: any) => p.noticed || p.suspicion > 0)), false);
+  NM.jobs.updateGame(game, { x: 1, y: 0, creep: false }, STEP);
+  assert.equal(game.player.sheetedAt, null, 'moving lifts the sheet');
+  assert.ok(grubb);
+});
+
+test('a forgery fools from afar, shows as paper close up, and runs out', () => {
+  const { NM, game, clock, grubb } = newRoom();
+  game.player.hiddenIn = null;
+  game.tools = [{ kind: 'forgery', left: 1 }];
+  clock.carried = true;
+  Object.assign(game.player, { x: 640, y: 330 });
+  NM.tools.useTool(game, { x: clock.x, y: clock.y });
+  assert.equal(game.tools[0].left, 0);
+  const entry = grubb.memory.find((m: any) => m.id === 'clock');
+  assert.equal(NM.memory.howWrongIsIt(entry, game, { x: 400, y: 170 }), 'right');
+  assert.equal(NM.memory.howWrongIsIt(entry, game, { x: 520, y: 330 }), 'poorMatch');
 });
 
 test('the job is won at the exit with every wanted object, but not while the exit is shut', () => {
   const { NM, game } = newRoom();
-  Object.assign(game.player, { x: 932, y: 585 });
-  NM.jobs.updateGame(game, STILL, 1 / 60);
+  const atExit = { x: 1092, y: 712, hiddenIn: null, unseenFor: 5 };
+  Object.assign(game.player, atExit);
+  NM.jobs.updateGame(game, STILL, STEP);
   assert.equal(game.won, false, 'won with nothing carried');
   for (const object of game.objects) object.carried = Boolean(object.wanted);
   NM.detection.raiseHouseAlarm(game, NM.detection.HOUSE_STEPS);
-  NM.jobs.updateGame(game, STILL, 1 / 60);
+  NM.jobs.updateGame(game, STILL, STEP);
   assert.equal(game.won, false, 'won through a shut exit');
   game.shutFor = 0;
-  NM.jobs.updateGame(game, STILL, 1 / 60);
+  NM.jobs.updateGame(game, STILL, STEP);
   assert.equal(game.won, true);
 });
 
-test('a porter who sees the player close up raises the alarm, catches them and the job restarts', () => {
+test('being caught sends the player to the last doorway with what they had there', () => {
   const { NM, game, grubb } = newRoom();
-  Object.assign(game.player, { x: grubb.x, y: grubb.y + 150 });
-  let now = game;
-  for (let t = 0; t < 10 && now === game; t += 1 / 60) now = NM.jobs.updateGame(game, STILL, 1 / 60);
+  game.player.hiddenIn = null;
+  const doorway = NM.building.centreOf(game.doorways[4]);
+  Object.assign(game.player, { ...doorway, unseenFor: 0.1 });
+  NM.jobs.updateGame(game, STILL, STEP);
+  Object.assign(game.player, { x: 180, y: 250 });
+  for (let t = 0; t < 12 && !game.caughtBy; t += STEP) NM.jobs.updateGame(game, STILL, STEP);
+  assert.equal(game.caughtBy, grubb.name);
   assert.ok(game.shutFor > 0, 'the exit did not shut');
-  assert.notEqual(now, game, 'never caught');
-  assert.equal(now.player.x, now.job.start.x);
+  NM.jobs.returnToDoorway(game);
+  assert.deepEqual([game.player.x, game.player.y], [doorway.x, doorway.y]);
+  assert.equal(game.timesCaught, 1);
+  assert.ok(game.porters.every((p: any) => p.state === 'Calm'));
 });

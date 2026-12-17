@@ -9,8 +9,8 @@ globalThis.ROUTES = (function () {
       const { x, y } = current().job.objects.find((o) => o.id === id);
       return { x, y };
     };
-    function* take(id) {
-      yield* goTo(NM, current, spotOf(id), 60);
+    function* take(id, linger) {
+      yield* goTo(NM, current, spotOf(id), 60, linger);
       for (let tries = 0; tries < 4 && !object(id).carried; tries++) yield { hold: [], press: 'e' };
       if (!object(id).carried) throw new Error(`could not take ${id}`);
     }
@@ -27,7 +27,7 @@ globalThis.ROUTES = (function () {
   function* clockRoom(NM, current) {
     const h = helper(NM, current);
     yield* h.take('spare-clock');
-    yield* h.take('clock');
+    yield* h.take('clock', 4); // Mabel looks away only briefly
     yield { hold: [], press: 'e' }; // the spare goes straight into the gap
     if (h.object('spare-clock').carried) throw new Error('the spare clock was not placed');
     yield* h.take('globe');

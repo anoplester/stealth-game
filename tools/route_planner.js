@@ -4,8 +4,9 @@
 globalThis.PLANNER = (function () {
   const TICK = 0.2; // seconds; also one grid step at walking speed
   const STRIDE = 33;
-  const LOOK_AHEAD = 260; // ticks
-  const SEEN_COST = 30;
+  const LOOK_AHEAD = 190; // ticks
+  const SEEN_COST = 500; // far more than waiting: the test player is patient
+  const LINGER = 9; // usual number of ticks the player should stay unseen after arriving
   const MOVES = [[0, 0, []], [1, 0, ['d']], [-1, 0, ['a']], [0, 1, ['s']], [0, -1, ['w']]];
 
   function forecast(NM, game) {
@@ -33,7 +34,7 @@ globalThis.PLANNER = (function () {
   }
 
   // Returns a list of key lists, one per tick, that reaches the goal; null when there is no way.
-  function plan(NM, game, goal, reach) {
+  function plan(NM, game, goal, reach, linger = LINGER) {
     const frames = forecast(NM, game);
     const start = game.player;
     const grow = (r, by) => ({ x: r.x - by, y: r.y - by, w: r.w + by * 2, h: r.h + by * 2 });
@@ -55,7 +56,11 @@ globalThis.PLANNER = (function () {
     };
     const seenAt = (cx, cy, tick) => {
       const key = (cx * 1000 + cy) * 1000 + tick;
-      if (!seen.has(key)) seen.set(key, isSeen(NM, frames[tick], at(cx, cy)) ? SEEN_COST : 0);
+      if (!seen.has(key)) {
+        // Real key presses can land a moment early or late, so the moments either side count too.
+        const around = [tick, Math.max(0, tick - 1), Math.min(LOOK_AHEAD, tick + 1)];
+        seen.set(key, around.some((t) => isSeen(NM, frames[t], at(cx, cy))) ? SEEN_COST : 0);
+      }
       return seen.get(key);
     };
     let layer = new Map([[0, { cx: 0, cy: 0, cost: 0, from: null, keys: [] }]]);
@@ -63,7 +68,7 @@ globalThis.PLANNER = (function () {
     for (let tick = 1; tick <= LOOK_AHEAD; tick++) {
       const next = new Map();
       for (const node of layer.values()) {
-        if (best && node.cost + 1 >= best.cost) continue;
+        if (best && node.cost + 1 >= best.total) continue;
         for (const [dx, dy, keys] of MOVES) {
           const cx = node.cx + dx;
           const cy = node.cy + dy;
@@ -75,7 +80,10 @@ globalThis.PLANNER = (function () {
           if (next.has(key) && next.get(key).cost <= cost) continue;
           const reached = { cx, cy, cost, from: node, keys };
           next.set(key, reached);
-          if (Math.hypot(p.x - goal.x, p.y - goal.y) < reach && (!best || cost < best.cost)) best = reached;
+          if (Math.hypot(p.x - goal.x, p.y - goal.y) >= reach) continue;
+          let total = cost;
+          for (let k = 1; k <= linger && tick + k <= LOOK_AHEAD; k++) total += seenAt(cx, cy, tick + k);
+          if (!best || total < best.total) best = { ...reached, total };
         }
       }
       layer = next;
@@ -88,13 +96,13 @@ globalThis.PLANNER = (function () {
   }
 
   // Walks to a place, planning again every few steps because key timing drifts a little.
-  function* goTo(NM, current, goal, reach = 40, limit = 900) {
+  function* goTo(NM, current, goal, reach = 40, linger = LINGER, limit = 900) {
     for (let used = 0; used < limit;) {
       const game = current();
       if (game.caughtBy) throw new Error(`caught by ${game.caughtBy} on the way to ${goal.x},${goal.y}`);
       if (game.won || Math.hypot(game.player.x - goal.x, game.player.y - goal.y) < reach) return;
-      const steps = plan(NM, game, goal, reach) || [[]];
-      for (const keys of steps.slice(0, 6)) {
+      const steps = plan(NM, game, goal, reach, linger) || [[]];
+      for (const keys of steps.slice(0, globalThis.REPLAN_EVERY || 6)) {
         yield { hold: keys };
         used += 1;
       }
@@ -104,6 +112,7 @@ globalThis.PLANNER = (function () {
 
   function* waitUntil(current, test, what, limit = 600) {
     for (let i = 0; i < limit; i++) {
+      if (current().caughtBy) throw new Error(`caught while waiting for ${what}`);
       if (test(current())) return;
       yield { hold: [] };
     }

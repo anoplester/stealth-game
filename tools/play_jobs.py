@@ -55,11 +55,13 @@ def check_alarm_recovery(game):
     hide = """function* (NM, current) { yield* PLANNER.goTo(NM, current, { x: 470, y: 620 }, 34);
         yield { hold: [], press: 'e' };
         yield* PLANNER.waitUntil(current, g => g.shutFor === 0 && g.porters.every(p => p.state === 'Calm'), 'calm', 400);
+        window.calmAt = current().time; // then stay in the wardrobe until both walkers are far off
+        yield* PLANNER.waitUntil(current, g => g.porters[1].stopIndex === 0 && g.porters[1].x > 330 && g.porters[2].x > 620, 'Pim and Ada to leave', 1500);
         yield { hold: [], press: 'e' }; }"""
     game.follow(hide)
     calm = game.look()
     assert calm["caught"] == 0 and calm["shutFor"] == 0, calm
-    print(f"PASS  hid until calm at {calm['time']} s without being caught; the exit is open again")
+    print(f"PASS  hid until calm at {game.page.evaluate("window.calmAt").__round__(1)} s without being caught; the exit is open again")
     game.follow("ROUTES['long-hall']")
     result = game.look()
     assert result["won"], result
