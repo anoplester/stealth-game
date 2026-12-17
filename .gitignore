@@ -1,0 +1,24 @@
+# dependencies and local output
+node_modules/
+out/
+# the unpacked make.fun kit: a tool, not part of the entry
+.kit/
+# session logs are uploaded to make.fun with the entry, never published here
+transcripts/*
+!transcripts/README.md
+*.tar.gz
+# secrets and wallets
+.env
+.env.*
+*.pem
+*.key
+*keypair*.json
+wallet.json
+keypairs/
+credentials
+# local junk
+.playwright-mcp/
+.claude/
+*.log
+Thumbs.db
+.DS_Store
