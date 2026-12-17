@@ -4,13 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nothing Moved</title>
+<link rel="icon" href="data:,">
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-content: center; text-align: center; background: #f3e6cf; color: #2b2a33; font: 20px/1.5 "Trebuchet MS", sans-serif; }
-  h1 { margin: 0; font-size: 64px; }
+  html, body { margin: 0; height: 100%; background: #2b2142; overflow: hidden; }
+  body { display: grid; place-content: center; }
+  canvas { display: block; }
 </style>
 </head>
 <body>
-<h1>Nothing Moved</h1>
-<p id="status">Placeholder page. The game is not built yet.</p>
+<canvas id="game" aria-label="Nothing Moved, a stealth game"></canvas>
+<script src="js/sight.js"></script>
+<script src="js/memory.js"></script>
+<script src="js/porters.js"></script>
+<script src="js/detection.js"></script>
+<script src="js/cover.js"></script>
+<script src="js/paths.js"></script>
+<script src="js/player.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/draw-paper.js"></script>
+<script src="js/draw-objects.js"></script>
+<script src="js/draw-room.js"></script>
+<script src="js/draw-people.js"></script>
+<script src="js/draw-memory.js"></script>
+<script src="js/draw-panel.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>
