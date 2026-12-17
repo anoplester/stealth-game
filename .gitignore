@@ -17,6 +17,7 @@ wallet.json
 keypairs/
 credentials
 # local junk
+__pycache__/
 .playwright-mcp/
 .claude/
 *.log
