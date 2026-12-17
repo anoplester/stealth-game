@@ -87,7 +87,7 @@ globalThis.NM = globalThis.NM || {};
       sheet(ctx, left, y, each - (i < game.tools.length - 1 ? 8 : 0), 76, chosen ? COLOUR.exit : COLOUR.paper);
       text(ctx, String(i + 1), left + 12, y + 38, 32, COLOUR.ink);
       drawToolIcon(ctx, tool.kind, left + 66, y + 38, 0.95);
-      const words = tool.left === undefined ? (game.tools.length === 1 ? 'Dust sheet' : '') : `x${tool.left}`;
+      const words = tool.left === undefined ? '' : `x${tool.left}`;
       text(ctx, words, left + 102, y + 38, 31, COLOUR.ink);
     });
   }

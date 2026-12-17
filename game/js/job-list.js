@@ -4,7 +4,7 @@ globalThis.NM = globalThis.NM || {};
 (function (NM) {
   const clockRoom = {
     id: 'clock-room', name: 'The Clock Room', challenge: 'Swap the clock',
-    hint: ['Mabel guards', 'her clock. Swap', 'in the spare.'],
+    hint: ['Mabel guards', 'her clock. Use', 'the spares.'],
     colours: { floor: '#f7e9cc', line: '#ead6ae', wall: '#55356b', wallTop: '#6d4887', rug: '#fbf5e6', rugLine: '#d9cdb2' },
     floor: 'planks',
     start: { x: 76, y: 700 }, exit: { from: 650, to: 776 },
@@ -33,7 +33,9 @@ globalThis.NM = globalThis.NM || {};
       { id: 'globe', kind: 'globe', x: 80, y: 250, wanted: true },
       { id: 'vase', kind: 'vase', x: 1046, y: 330, wanted: true },
       { id: 'spare-clock', kind: 'clock', x: 250, y: 486 },
-      { id: 'gramophone', kind: 'gramophone', x: 470, y: 372 },
+      { id: 'spare-globe', kind: 'globe', x: 244, y: 608 },
+      { id: 'spare-vase', kind: 'vase', x: 180, y: 704 },
+      { id: 'gramophone', kind: 'gramophone', x: 426, y: 376 },
       { id: 'lamp', kind: 'lamp', x: 660, y: 236 },
     ],
     decor: [
@@ -110,7 +112,7 @@ globalThis.NM = globalThis.NM || {};
       { kind: 'bars', x: 860, y: 42, w: 200, h: 26 }, { kind: 'bench', x: 48, y: 650, w: 36, h: 100 },
       { kind: 'boxes', x: 364, y: 748, w: 70, h: 70 }, { kind: 'shelf', x: 930, y: 777, w: 160, h: 28 },
     ],
-    tools: [{ kind: 'sheet' }],
+    tools: [{ kind: 'sheet' }, { kind: 'forgery', left: 3 }],
     porters: [
       {
         id: 'quill', name: 'Quill', kind: 'counter',

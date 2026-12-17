@@ -28,7 +28,7 @@ globalThis.NM = globalThis.NM || {};
 
   function reactToGap(porter, game, entry) {
     if (porter.state !== NM.porters.STATE.CALM) return;
-    game.notices += 1;
+    if (entry.type === 'object') game.notices += 1; // a moved crate brings them over, but is no gap
     game.sounds.push({ name: 'notice', x: porter.x, y: porter.y });
     goAndLook(porter, entry, entry);
     if (porter.kind === 'sitter') callForHelp(porter, game, entry);

@@ -62,7 +62,7 @@ def check_alarm_recovery(game):
     calm = game.look()
     assert calm["caught"] == 0 and calm["shutFor"] == 0, calm
     print(f"PASS  hid until calm at {game.page.evaluate("window.calmAt").__round__(1)} s without being caught; the exit is open again")
-    game.follow("ROUTES['long-hall']")
+    game.follow("(NM, current) => ROUTES['long-hall'](NM, current, ['globe', 'vase'])")
     result = game.look()
     assert result["won"], result
     print(f"PASS  finished the job after the alarm: grade {result['grade']}, {result['time']} s")

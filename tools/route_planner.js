@@ -91,7 +91,8 @@ globalThis.PLANNER = (function () {
     if (!best) return null;
     const steps = [];
     for (let node = best; node.from; node = node.from) steps.unshift(node.keys);
-    steps.exposed = Math.round((best.cost - steps.length) / SEEN_COST);
+    steps.risky = best.cost >= SEEN_COST;
+    steps.safeHere = Array.from({ length: 8 }, (_, k) => seenAt(0, 0, k + 1)).every((cost) => cost === 0);
     return steps;
   }
 
@@ -101,7 +102,8 @@ globalThis.PLANNER = (function () {
       const game = current();
       if (game.caughtBy) throw new Error(`caught by ${game.caughtBy} on the way to ${goal.x},${goal.y}`);
       if (game.won || Math.hypot(game.player.x - goal.x, game.player.y - goal.y) < reach) return;
-      const steps = plan(NM, game, goal, reach, linger) || [[]];
+      let steps = plan(NM, game, goal, reach, linger) || [[]];
+      if (steps.risky && steps.safeHere) steps = [[], [], []]; // no safe way yet: wait for one
       for (const keys of steps.slice(0, globalThis.REPLAN_EVERY || 6)) {
         yield { hold: keys };
         used += 1;

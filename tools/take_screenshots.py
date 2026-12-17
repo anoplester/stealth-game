@@ -6,6 +6,7 @@ Run: python tools/take_screenshots.py   (small 400 px copies for checking go to 
 import sys
 
 from PIL import Image
+from playwright.sync_api import Error as PageError
 
 from driver import ROOT, Game
 
@@ -24,7 +25,7 @@ COVER = """function* (NM, current) {
         yield { hold: [] };
         yield { hold: [] };
     };
-    yield* PLANNER.goTo(NM, current, near, 20);
+    yield* PLANNER.goTo(NM, current, near, 40);
     yield* PLANNER.stroll(current, [near]);
     const why = {};
     for (let i = 0; ; i++) {
@@ -79,7 +80,17 @@ def to_job_list(game):
 
 def take_cover(game):
     game.press("1")
-    game.follow(COVER)
+    for attempt in range(5):
+        try:
+            game.follow(COVER)
+            break
+        except PageError as problem:  # caught on the way: start the job again, a little later
+            print("trying again:", str(problem).splitlines()[0])
+            game.hold()
+            game.press("r")
+            game.wait(700 * (attempt + 1))
+    else:
+        raise SystemExit("no cover picture")
     state = game.look()
     print(state)
     save(game, "1-cover")

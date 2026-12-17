@@ -52,6 +52,7 @@ for (const job of NM.jobList) {
     playRoute(context, game, context.ROUTES[job.id](context.NM, () => game));
     assert.ok(game.won);
     assert.equal(game.timesCaught, 0);
+    assert.equal(context.NM.jobs.gradeOf(game).letter, 'A', 'a perfect grade must be possible');
   });
 }
 
