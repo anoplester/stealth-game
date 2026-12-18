@@ -6,14 +6,35 @@ globalThis.NM = globalThis.NM || {};
   const KINDS = {
     crate: { name: 'Crate', about: 'push it', w: 78, h: 78, pushable: true, hideInside: false },
     wardrobe: { name: 'Wardrobe', about: 'hide inside', w: 128, h: 62, pushable: false, hideInside: true },
-    screen: { name: 'Folding screen', about: 'blocks sight', w: 150, h: 56, pushable: false, hideInside: false },
+    screen: { name: 'Screen', about: 'blocks sight', w: 150, h: 56, pushable: false, hideInside: false },
     plant: { name: 'Plant', about: 'small cover', w: 60, h: 60, pushable: false, hideInside: false },
+    piano: { name: 'Piano', about: 'loud if bumped', w: 160, h: 96, pushable: false, hideInside: false },
+    curtain: { name: 'Curtain', about: 'stand still', w: 130, h: 62, pushable: false, hideInside: false, soft: true },
   };
+  const STILL_SECONDS = 0.3; // this long without moving, and a curtain hides the player
+  const BUMP_SECONDS = 1.5; // a piano sounds once for each bump
   const PUSH_SPEED = 70;
 
   function createCover(data) {
     const kind = KINDS[data.kind];
-    return { ...data, w: kind.w, h: kind.h, pushable: kind.pushable, hideInside: kind.hideInside };
+    return { ...data, w: kind.w, h: kind.h, pushable: kind.pushable, hideInside: kind.hideInside, soft: kind.soft };
+  }
+
+  // Cover with a hard body: everything but curtains.
+  function solidCovers(game) {
+    return game.covers.filter((c) => !c.soft);
+  }
+
+  // The curtain that hides the player now, or undefined. It only works while they stand still.
+  function curtainOver(game, player) {
+    if (player.stillFor < STILL_SECONDS) return undefined;
+    return game.covers.find((c) => c.soft && NM.building.contains(coverRect(c), player));
+  }
+
+  function bumpPiano(piano, game) {
+    if (game.time - game.bumpedAt < BUMP_SECONDS) return;
+    game.bumpedAt = game.time;
+    NM.noise.makeNoise(game, 'bump', piano.x, piano.y);
   }
 
   function coverRect(cover) {
@@ -21,7 +42,7 @@ globalThis.NM = globalThis.NM || {};
   }
 
   function sightBlockers(game) {
-    return game.walls.concat(NM.building.shutDoors(game), game.covers.map(coverRect));
+    return game.walls.concat(NM.building.shutDoors(game), solidCovers(game).map(coverRect));
   }
 
   function overlaps(a, b) {
@@ -60,5 +81,5 @@ globalThis.NM = globalThis.NM || {};
     return true;
   }
 
-  NM.cover = { KINDS, createCover, coverRect, sightBlockers, objectRect, pushCover, pushOut };
+  NM.cover = { KINDS, createCover, solidCovers, curtainOver, bumpPiano, coverRect, sightBlockers, objectRect, pushCover, pushOut };
 })(globalThis.NM);

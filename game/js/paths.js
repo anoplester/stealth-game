@@ -11,7 +11,7 @@ globalThis.NM = globalThis.NM || {};
 
   function obstaclesFor(game) {
     const things = game.objects.filter((o) => !o.carried).map((o) => ({ x: o.x - 14, y: o.y - 14, w: 28, h: 28 }));
-    return game.walls.concat(game.covers.map(NM.cover.coverRect), NM.building.decorRects(game), things).map((r) => grow(r, BODY - 4));
+    return game.walls.concat(game.wedged, NM.cover.solidCovers(game).map(NM.cover.coverRect), NM.building.decorRects(game), things).map((r) => grow(r, BODY - 4));
   }
 
   function isInside(point, rect) {

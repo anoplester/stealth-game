@@ -15,15 +15,16 @@ globalThis.NM = globalThis.NM || {};
       ...NM.building.buildWalls(job),
       covers: job.covers.map(NM.cover.createCover),
       objects: job.objects.map((o) => ({ ...o, carried: false })),
-      spots: job.objects.map(({ x, y, kind }) => ({ x, y, kind })),
-      porters: job.porters.map(NM.porters.createPorter),
+      spots: job.objects.filter((o) => !o.spare).map(({ x, y, kind }) => ({ x, y, kind })),
+      porters: NM.porters.createPorters(job),
       player: NM.player.createPlayer(job.start),
       tools: job.tools.map((t) => ({ ...t })), toolIndex: 0, message: null,
       houseAlarm: 0, shutFor: 0, seenBy: null, nearMisses: 0, nearMissShownFor: 0,
       notices: 0, alarms: 0, timesCaught: 0, caughtBy: null, won: false,
-      footsteps: [], sounds: [], pushedAt: -1, lastDoorway: null, checkpoint: null,
+      footsteps: [], noises: [], birds: [], wedged: [], tidied: [], bumpedAt: -9, sounds: [], pushedAt: -1, lastDoorway: null, checkpoint: null,
     };
     for (const porter of game.porters) NM.memory.learnRound(porter, game);
+    for (const porter of game.porters.filter((p) => p.follows)) NM.pair.shareMemory(porter, game);
     saveCheckpoint(game, job.start);
     return game;
   }
@@ -56,11 +57,14 @@ globalThis.NM = globalThis.NM || {};
     game.player = NM.player.createPlayer(saved);
     game.player.carrying = saved.carrying.map((id) => game.objects.find((o) => o.id === id));
     game.player.unseenFor = 2.5;
-    game.porters = game.porters.map((old) => {
-      const porter = NM.porters.createPorter(game.job.porters.find((p) => p.id === old.id));
-      porter.memory = old.memory;
+    NM.polisher.setDownEverything(game);
+    Object.assign(game, { birds: [], wedged: [], noises: [] });
+    const before = game.porters;
+    game.porters = NM.porters.createPorters(game.job);
+    game.porters.forEach((porter, i) => {
+      porter.memory = before[i].memory;
       NM.memory.forgiveGaps(porter, game);
-      return porter;
+      NM.pair.shareMemory(porter, game);
     });
     Object.assign(game, { caughtBy: null, shutFor: 0, houseAlarm: 0, seenBy: null, footsteps: [], message: null });
   }
@@ -73,7 +77,7 @@ globalThis.NM = globalThis.NM || {};
   // Everything there is to play, added up over the whole job list.
   function houseTotals() {
     const sum = (list) => NM.jobList.reduce((total, job) => total + job[list].length, 0);
-    return { jobs: NM.jobList.length, rooms: sum('rooms'), porters: sum('porters') };
+    return { jobs: NM.jobList.length, houses: NM.houses.length, rooms: sum('rooms'), porters: sum('porters') };
   }
 
   function gradeOf(game) {
@@ -92,8 +96,10 @@ globalThis.NM = globalThis.NM || {};
     game.time += dt;
     NM.player.movePlayer(game, input, dt);
     for (const porter of game.porters) NM.porters.updatePorter(porter, game, dt);
-    NM.building.updateVaultDoors(game, dt);
+    NM.noise.updateNoise(game, dt);
+    NM.building.updateDoors(game, dt);
     NM.detection.updateDetection(game, dt);
+    NM.pair.updatePairs(game);
     for (const step of game.footsteps) step.age += dt;
     game.footsteps = game.footsteps.filter((s) => s.age < 1);
     if (game.message && (game.message.time -= dt) <= 0) game.message = null;

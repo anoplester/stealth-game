@@ -7,6 +7,7 @@ globalThis.PLANNER = (function () {
   const LOOK_AHEAD = 190; // ticks
   const SEEN_COST = 500; // far more than waiting: the test player is patient
   const LINGER = 9; // usual number of ticks the player should stay unseen after arriving
+  const LATE = 5; // a person may be a whole second late at any step and must still not be seen
   const MOVES = [[0, 0, []], [1, 0, ['d']], [-1, 0, ['a']], [0, 1, ['s']], [0, -1, ['w']]];
 
   function forecast(NM, game) {
@@ -16,7 +17,10 @@ globalThis.PLANNER = (function () {
     const frames = [];
     for (let tick = 0; tick <= LOOK_AHEAD; tick++) {
       frames.push({
-        eyes: copy.porters.map((p) => ({ x: p.x, y: p.y, facing: p.facing, fov: p.fov + 0.16, range: p.range + 12 })),
+        eyes: copy.porters.map((p) => ({
+          x: p.x, y: p.y, facing: p.facing, fov: p.fov + 0.16, range: NM.noise.isAsleep(p) ? 0 : p.range + 12,
+        })),
+        sleepers: copy.porters.filter(NM.noise.isAsleep).map((p) => ({ x: p.x, y: p.y })),
         blockers: NM.cover.sightBlockers(copy),
         doors: NM.building.shutDoors(copy).map((d) => ({ x: d.x, y: d.y, w: d.w, h: d.h })),
       });
@@ -33,76 +37,104 @@ globalThis.PLANNER = (function () {
         NM.sight.canSeePoint(eye, { x: point.x + x, y: point.y + y }, frame.blockers)));
   }
 
-  // Returns a list of key lists, one per tick, that reaches the goal; null when there is no way.
-  function plan(NM, game, goal, reach, linger = LINGER) {
-    const frames = forecast(NM, game);
+  // Everything the search needs to know about one place at one moment. Answers are kept.
+  function makeChart(NM, game, frames) {
     const start = game.player;
     const grow = (r, by) => ({ x: r.x - by, y: r.y - by, w: r.w + by * 2, h: r.h + by * 2 });
     const solid = game.walls.filter((w) => !w.door)
-      .concat(game.covers.map(NM.cover.coverRect), NM.building.decorRects(game),
+      .concat(NM.cover.solidCovers(game).map(NM.cover.coverRect), NM.building.decorRects(game),
         game.objects.filter((o) => !o.carried).map(NM.cover.objectRect))
       .map((r) => grow(r, NM.player.RADIUS + 1));
-    const free = new Map();
-    const seen = new Map();
+    const curtains = game.covers.filter((c) => c.soft).map(NM.cover.coverRect);
+    const keep = (find) => {
+      const known = new Map();
+      return (cx, cy, tick = 0) => {
+        const key = (cx * 1000 + cy) * 1000 + tick;
+        if (!known.has(key)) known.set(key, find(cx, cy, tick));
+        return known.get(key);
+      };
+    };
     const at = (cx, cy) => ({ x: start.x + cx * STRIDE, y: start.y + cy * STRIDE });
-    const isFree = (cx, cy) => {
-      const key = cx * 1000 + cy;
-      if (!free.has(key)) {
+    const seenNow = keep((cx, cy, tick) => isSeen(NM, frames[tick], at(cx, cy)));
+    return {
+      at,
+      isFree: keep((cx, cy) => {
         const p = at(cx, cy);
-        free.set(key, p.x > 48 && p.x < NM.building.WIDTH - 10 && p.y > 48 && p.y < NM.building.HEIGHT - 48 &&
-          !solid.some((r) => NM.building.contains(r, p)));
-      }
-      return free.get(key);
+        return p.x > 48 && p.x < NM.building.WIDTH - 10 && p.y > 48 && p.y < NM.building.HEIGHT - 48 &&
+          !solid.some((r) => NM.building.contains(r, p));
+      }),
+      inCurtain: keep((cx, cy) => curtains.some((r) => NM.building.contains(r, at(cx, cy), -6))),
+      // Seen at this step, a moment early, or up to a second late.
+      seenCost: keep((cx, cy, tick) => {
+        for (let t = Math.max(0, tick - 1); t <= Math.min(LOOK_AHEAD, tick + LATE); t++) if (seenNow(cx, cy, t)) return SEEN_COST;
+        return 0;
+      }),
+      noiseCost: keep((cx, cy, tick) => {
+        if (start.silentFor > tick * TICK + 0.4) return 0;
+        const p = at(cx, cy);
+        return frames[tick].sleepers.some((s) => Math.hypot(s.x - p.x, s.y - p.y) < NM.noise.REACH.step + 16) ? SEEN_COST : 0;
+      }),
+      isShut: (cx, cy, tick) => frames[tick].doors.some((d) => NM.building.contains(d, at(cx, cy), NM.player.RADIUS)),
     };
-    const seenAt = (cx, cy, tick) => {
-      const key = (cx * 1000 + cy) * 1000 + tick;
-      if (!seen.has(key)) {
-        // Real key presses can land a moment early or late, so the moments either side count too.
-        const around = [tick, Math.max(0, tick - 1), Math.min(LOOK_AHEAD, tick + 1)];
-        seen.set(key, around.some((t) => isSeen(NM, frames[t], at(cx, cy))) ? SEEN_COST : 0);
-      }
-      return seen.get(key);
-    };
-    let layer = new Map([[0, { cx: 0, cy: 0, cost: 0, from: null, keys: [] }]]);
+  }
+
+  // Returns a list of key lists, one per tick, that reaches the goal; null when there is no way.
+  function plan(NM, game, goal, reach, linger = LINGER) {
+    const frames = forecast(NM, game);
+    const chart = makeChart(NM, game, frames);
+    const mayCreep = frames[0].sleepers.length > 0;
+    const layers = Array.from({ length: LOOK_AHEAD + 3 }, () => new Map());
+    layers[0].set(0, { cx: 0, cy: 0, cost: 0, from: null, keys: [], ticks: 0 });
     let best = null;
-    for (let tick = 1; tick <= LOOK_AHEAD; tick++) {
-      const next = new Map();
-      for (const node of layer.values()) {
+
+    function step(node, tick, [dx, dy, keys], ticks) {
+      const cx = node.cx + dx;
+      const cy = node.cy + dy;
+      const arrive = tick + ticks;
+      const moves = dx !== 0 || dy !== 0;
+      if (arrive > LOOK_AHEAD || (moves && !chart.isFree(cx, cy)) || chart.isShut(cx, cy, arrive)) return;
+      const hidden = !moves && chart.inCurtain(cx, cy);
+      let cost = node.cost + ticks + (moves ? 0.01 : 0) + (hidden ? 0 : chart.seenCost(cx, cy, arrive));
+      if (moves && ticks === 1) cost += chart.noiseCost(cx, cy, arrive);
+      const key = cx * 1000 + cy;
+      if (layers[arrive].has(key) && layers[arrive].get(key).cost <= cost) return;
+      const reached = { cx, cy, cost, from: node, keys: ticks === 2 ? ['shift', ...keys] : keys, ticks };
+      layers[arrive].set(key, reached);
+      const p = chart.at(cx, cy);
+      if (Math.hypot(p.x - goal.x, p.y - goal.y) >= reach) return;
+      let total = cost;
+      for (let k = 1; k <= linger && arrive + k <= LOOK_AHEAD; k++) total += chart.inCurtain(cx, cy) ? 0 : chart.seenCost(cx, cy, arrive + k);
+      if (!best || total < best.total) best = { ...reached, total };
+    }
+
+    for (let tick = 0; tick < LOOK_AHEAD; tick++) {
+      for (const node of layers[tick].values()) {
         if (best && node.cost + 1 >= best.total) continue;
-        for (const [dx, dy, keys] of MOVES) {
-          const cx = node.cx + dx;
-          const cy = node.cy + dy;
-          if ((dx || dy) && !isFree(cx, cy)) continue;
-          const p = at(cx, cy);
-          if (frames[tick].doors.some((d) => NM.building.contains(d, p, NM.player.RADIUS))) continue;
-          const cost = node.cost + 1 + seenAt(cx, cy, tick) + (dx || dy ? 0.01 : 0);
-          const key = cx * 1000 + cy;
-          if (next.has(key) && next.get(key).cost <= cost) continue;
-          const reached = { cx, cy, cost, from: node, keys };
-          next.set(key, reached);
-          if (Math.hypot(p.x - goal.x, p.y - goal.y) >= reach) continue;
-          let total = cost;
-          for (let k = 1; k <= linger && tick + k <= LOOK_AHEAD; k++) total += seenAt(cx, cy, tick + k);
-          if (!best || total < best.total) best = { ...reached, total };
+        for (const move of MOVES) {
+          step(node, tick, move, 1);
+          if (mayCreep && move[2].length) step(node, tick, move, 2);
         }
       }
-      layer = next;
     }
     if (!best) return null;
     const steps = [];
-    for (let node = best; node.from; node = node.from) steps.unshift(node.keys);
+    for (let node = best; node.from; node = node.from) for (let i = 0; i < node.ticks; i++) steps.unshift(node.keys);
     steps.risky = best.cost >= SEEN_COST;
-    steps.safeHere = Array.from({ length: 8 }, (_, k) => seenAt(0, 0, k + 1)).every((cost) => cost === 0);
+    steps.safeHere = chart.inCurtain(0, 0) || Array.from({ length: 8 }, (_, k) => chart.seenCost(0, 0, k + 1)).every((cost) => cost === 0);
     return steps;
   }
 
   // Walks to a place, planning again every few steps because key timing drifts a little.
   function* goTo(NM, current, goal, reach = 40, linger = LINGER, limit = 900) {
+    let nudges = 0;
     for (let used = 0; used < limit;) {
       const game = current();
       if (game.caughtBy) throw new Error(`caught by ${game.caughtBy} on the way to ${goal.x},${goal.y}`);
       if (game.won || Math.hypot(game.player.x - goal.x, game.player.y - goal.y) < reach) return;
-      let steps = plan(NM, game, goal, reach, linger) || [[]];
+      let steps = plan(NM, game, goal, reach, linger);
+      // The grid may just miss the only free spot. A small side step shifts it.
+      if (!steps) steps = [['shift', ['a', 'w', 'd', 's'][nudges++ % 4]]];
+      if (steps.risky && globalThis.ON_RISK) globalThis.ON_RISK(game, goal);
       if (steps.risky && steps.safeHere) steps = [[], [], []]; // no safe way yet: wait for one
       for (const keys of steps.slice(0, globalThis.REPLAN_EVERY || 6)) {
         yield { hold: keys };

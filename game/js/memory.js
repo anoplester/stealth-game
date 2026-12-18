@@ -33,11 +33,12 @@ globalThis.NM = globalThis.NM || {};
   }
 
   // At the start of a job a porter knows everything they can see from the stops on their round.
-  // Counters have it all written down.
+  // Counters have it all written down. Nobody keeps track of the spares.
   function learnRound(porter, game) {
     const blockers = NM.cover.sightBlockers(game);
     const stops = porter.stops.length ? porter.stops : [porter];
     porter.memory = thingsStandingIn(game)
+      .filter(({ thing }) => !thing.spare)
       .filter(({ thing }) => porter.kind === 'counter' || stops.some((stop) =>
         Math.hypot(stop.x - thing.x, stop.y - thing.y) < porter.range &&
         NM.sight.hasClearLine(stop, thing, blockers.filter((b) => b.id !== thing.id))))

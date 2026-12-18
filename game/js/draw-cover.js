@@ -1,4 +1,4 @@
-// Cover drawing: crate, wardrobe, folding screen and plant, each centred on 0,0.
+// Cover drawing: crate, wardrobe, folding screen, plant, piano and curtain, each centred on 0,0.
 globalThis.NM = globalThis.NM || {};
 
 (function (NM) {
@@ -69,7 +69,38 @@ globalThis.NM = globalThis.NM || {};
     }
   }
 
-  const DRAW = { crate, wardrobe, screen, plant };
+  // A grand piano from above: curved lid, keys along the near side.
+  function piano(ctx, w, h) {
+    const shape = (inset) => {
+      ctx.beginPath();
+      ctx.moveTo(-w / 2 + inset, h / 2 - inset);
+      ctx.lineTo(-w / 2 + inset, -h / 2 + inset);
+      ctx.bezierCurveTo(-w * 0.1, -h / 2 + inset, 0, -h * 0.12 + inset, w * 0.26, -h * 0.16 + inset);
+      ctx.bezierCurveTo(w / 2, -h * 0.16 + inset, w / 2 - inset, h * 0.1, w / 2 - inset, h / 2 - inset);
+      ctx.closePath();
+      ctx.fill();
+    };
+    ctx.fillStyle = COLOUR.ink;
+    shape(0);
+    ctx.fillStyle = '#4a3a6e';
+    shape(7);
+    block(ctx, -w / 2 + 6, h / 2 - 34, w - 12, 28, COLOUR.paper, 2);
+    for (let x = -w / 2 + 16; x < w / 2 - 14; x += 16) block(ctx, x, h / 2 - 34, 8, 16, COLOUR.ink);
+  }
+
+  // Heavy folds on a rail. Drawn over the player, so they vanish into it.
+  function curtain(ctx, w, h) {
+    const fold = w / 6;
+    for (let i = 0; i < 6; i++) {
+      const left = -w / 2 + i * fold;
+      block(ctx, left, -h / 2 - 12, fold + 1, h + 18 + (i % 2) * 6, i % 2 ? '#a8487e' : '#8c2f66', 3);
+      block(ctx, left + 4, -h / 2 - 8, 4, h + 8, '#c474a4', 2);
+    }
+    block(ctx, -w / 2 - 8, -h / 2 - 20, w + 16, 12, COLOUR.mustard, 6);
+    for (const x of [-w / 2 - 8, w / 2 + 8]) ellipse(ctx, x, -h / 2 - 14, 9, 9, COLOUR.mustard);
+  }
+
+  const DRAW = { crate, wardrobe, screen, plant, piano, curtain };
 
   function drawCover(ctx, cover, scale = 1) {
     const { w, h } = NM.cover.KINDS[cover.kind];

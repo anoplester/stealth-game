@@ -4,9 +4,11 @@ The page's clock is stepped by hand, so a run is the same every time and faster 
 The test player (route_planner.js, routes.js) reads the game and says which keys to hold.
 """
 import pathlib
+import sys
 
 from playwright.sync_api import sync_playwright
 
+sys.dont_write_bytecode = True
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TICK = 200  # milliseconds for each command
 
@@ -55,6 +57,21 @@ class Game:
             self.page.keyboard.down(key)
         self.held = set(keys)
 
+    def choose_job(self, job_id):
+        """From the job board: moves the choice there with the arrow keys and starts the job."""
+        place = lambda: self.page.evaluate("() => { const j = NM.jobList[NM.screens.state.selected]; return [j.house, j.place]; }")
+        house, row = self.page.evaluate("id => { const j = NM.jobList.find(j => j.id === id); return [j.house, j.place]; }", job_id)
+        while place()[0] != house:
+            self.press("ArrowRight")
+        while place()[1] != row:
+            self.press("ArrowDown")
+        self.press("Enter")
+        assert self.page.evaluate("NM.current().job.id") == job_id
+
+    def back_to_jobs(self):
+        self.press("p")
+        self.press("j")
+
     def look(self):
         return self.page.evaluate(SUMMARY)
 
@@ -68,7 +85,7 @@ class Game:
         if command is None:
             self.hold()
             return False
-        self.hold(*command["hold"])
+        self.hold(*("Shift" if key == "shift" else key for key in command["hold"]))
         if command.get("press"):
             self.press("Space" if command["press"] == " " else command["press"])
         self.wait()

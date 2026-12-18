@@ -10,7 +10,7 @@ globalThis.NM = globalThis.NM || {};
     ctx.lineWidth = 7;
     ctx.setLineDash([4, 14]);
     ctx.lineCap = 'round';
-    for (const porter of game.porters) {
+    for (const porter of game.porters.filter((p) => !p.follows)) {
       ctx.beginPath();
       porter.stops.forEach((stop, i) => {
         const next = porter.stops[(i + 1) % porter.stops.length];
@@ -30,11 +30,12 @@ globalThis.NM = globalThis.NM || {};
   }
 
   function drawBoard(ctx, game, showRoutes) {
-    const { drawPeople, drawMemory } = NM;
+    const { drawPeople, drawPorters, drawMemory, drawTools } = NM;
     const heardOnly = (porter) => drawPeople.isHeardOnly(game, porter);
     const noticing = game.porters.filter((p) => p.noticed);
     NM.drawRoom.drawBuilding(ctx, game.job);
     for (const porter of game.porters) drawPeople.drawCone(ctx, porter, game, heardOnly(porter));
+    for (const porter of game.porters) drawPorters.drawEarshot(ctx, porter);
     NM.drawRoom.drawExit(ctx, game.job, NM.detection.isExitShut(game));
     if (showRoutes) drawRoutes(ctx, game);
     for (const object of game.objects) {
@@ -42,14 +43,20 @@ globalThis.NM = globalThis.NM || {};
     }
     for (const porter of game.porters) drawMemory.drawRemembered(ctx, porter, game);
     NM.drawRoom.drawVaultDoors(ctx, game);
-    for (const cover of game.covers) NM.drawCover.drawCover(ctx, cover);
+    drawTools.drawWedgedDoors(ctx, game);
+    for (const cover of NM.cover.solidCovers(game)) NM.drawCover.drawCover(ctx, cover);
+    drawTools.drawBirds(ctx, game);
     drawPeople.drawFootsteps(ctx, game);
+    drawPeople.drawNoises(ctx, game);
     for (const porter of noticing) drawMemory.drawNoticeLink(ctx, porter);
     for (const porter of noticing) {
       if (!game.player.sheetedAt || !NM.memory.isAt(game.player, porter.noticed)) drawMemory.drawGap(ctx, porter.noticed);
     }
-    for (const porter of game.porters) drawPeople.drawPorter(ctx, porter);
-    drawPeople.drawPlayer(ctx, game);
+    for (const porter of game.porters) drawPorters.drawPartnerLink(ctx, porter, game);
+    for (const porter of game.porters) drawPorters.drawPorter(ctx, porter, game);
+    drawPeople.drawPlayer(ctx, game, () => {
+      for (const cover of game.covers.filter((c) => c.soft)) NM.drawCover.drawCover(ctx, cover);
+    });
     for (const porter of noticing) drawMemory.drawThought(ctx, porter);
     drawPrompt(ctx, game);
   }

@@ -52,7 +52,19 @@ globalThis.NM = globalThis.NM || {};
   }
 
   function shutDoors(game) {
-    return game.vaultDoors.filter((d) => d.openFor <= 0);
+    return game.vaultDoors.filter((d) => d.openFor <= 0).concat(game.wedged);
+  }
+
+  // Holds an ordinary door shut for a while. Porters and the player have to go round.
+  function wedgeDoor(game, door, seconds) {
+    game.wedged.push({ ...door, shutFor: seconds });
+    for (const porter of game.porters) porter.path = [];
+  }
+
+  function updateDoors(game, dt) {
+    updateVaultDoors(game, dt);
+    for (const door of game.wedged) door.shutFor -= dt;
+    game.wedged = game.wedged.filter((d) => d.shutFor > 0);
   }
 
   // Vault doors open for porters only, and swing shut a few seconds after they have gone.
@@ -77,6 +89,6 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.building = {
-    WIDTH, HEIGHT, WALL, buildWalls, centreOf, contains, shutDoors, updateVaultDoors, decorRects, roomAt,
+    WIDTH, HEIGHT, WALL, buildWalls, centreOf, contains, shutDoors, wedgeDoor, updateDoors, decorRects, roomAt,
   };
 })(globalThis.NM);

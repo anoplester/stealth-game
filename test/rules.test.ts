@@ -10,7 +10,7 @@ function hideAway(game: any) {
 
 function newRoom() {
   const { NM } = loadGame();
-  const game = NM.jobs.startJob(NM.jobList[0]);
+  const game = NM.jobs.startJob(NM.jobList.find((j: any) => j.id === 'clock-room'));
   hideAway(game);
   return { NM, game, grubb: game.porters[0], clock: game.objects.find((o: any) => o.id === 'clock') };
 }
@@ -191,7 +191,7 @@ test('a short glimpse is not a near miss, and neither is getting away after the 
 test('in every job, the porter who saw the player is never calm while the alarm runs, and calms down after', () => {
   const { NM } = loadGame();
   for (const job of NM.jobList) {
-    for (const { id } of job.porters) {
+    for (const { id } of job.porters.filter((p: any) => p.kind !== 'dozer')) {
       const game = NM.jobs.startJob(job);
       const witness = game.porters.find((p: any) => p.id === id);
       Object.assign(game.player, { x: witness.x + Math.cos(witness.facing) * 90, y: witness.y + Math.sin(witness.facing) * 90 });

@@ -3,7 +3,7 @@ globalThis.NM = globalThis.NM || {};
 
 (function (NM) {
   const SAVE_KEY = 'nothing-moved-grades';
-  const state = { name: 'title', game: null, showRoutes: false, backTo: 'title', best: readBest() };
+  const state = { name: 'title', game: null, showRoutes: false, backTo: 'title', selected: 0, best: readBest() };
 
   function readBest() {
     try {
@@ -26,6 +26,7 @@ globalThis.NM = globalThis.NM || {};
   function playJob(index) {
     const job = NM.jobList[index];
     if (!job) return;
+    state.selected = index;
     state.game = NM.jobs.startJob(job);
     state.name = 'play';
   }
@@ -35,6 +36,14 @@ globalThis.NM = globalThis.NM || {};
     state.name = 'codex';
   }
 
+  // Moves the choice on the job board: houses side by side, jobs from top to bottom.
+  function choose(across, down) {
+    const { house, place } = NM.jobList[state.selected];
+    const column = (house + across + NM.houses.length) % NM.houses.length;
+    const { jobs } = NM.houses[column];
+    state.selected = NM.jobList.indexOf(jobs[Math.min(jobs.length - 1, (place + down + jobs.length) % jobs.length)]);
+  }
+
   const toJobs = () => { state.name = 'jobs'; };
   const restart = () => playJob(NM.jobList.indexOf(state.game.job));
 
@@ -42,14 +51,16 @@ globalThis.NM = globalThis.NM || {};
   const KEYS = {
     title: { Enter: toJobs, KeyC: openCodex },
     jobs: {
-      Digit1: () => playJob(0), Digit2: () => playJob(1), Digit3: () => playJob(2),
+      ArrowLeft: () => choose(-1, 0), ArrowRight: () => choose(1, 0), ArrowUp: () => choose(0, -1), ArrowDown: () => choose(0, 1),
+      KeyA: () => choose(-1, 0), KeyD: () => choose(1, 0), KeyW: () => choose(0, -1), KeyS: () => choose(0, 1),
+      Enter: () => playJob(state.selected), Space: () => playJob(state.selected),
       KeyC: openCodex, Escape: () => { state.name = 'title'; },
     },
     codex: { KeyC: () => { state.name = state.backTo; }, Escape: () => { state.name = state.backTo; } },
     play: {
       KeyE: () => NM.player.useHands(state.game),
       Space: () => NM.tools.useTool(state.game, null),
-      Digit1: () => chooseTool(0), Digit2: () => chooseTool(1),
+      Digit1: () => chooseTool(0), Digit2: () => chooseTool(1), Digit3: () => chooseTool(2), Digit4: () => chooseTool(3),
       KeyP: () => { state.name = 'paused'; }, Escape: () => { state.name = 'paused'; }, KeyR: restart,
     },
     paused: { KeyP: resume, Escape: resume, KeyR: restart, KeyJ: toJobs, KeyC: openCodex },
@@ -80,6 +91,7 @@ globalThis.NM = globalThis.NM || {};
 
   function pressKey(code) {
     if (code === 'KeyM') return NM.sound.toggleMute();
+    if (code.startsWith('Job')) return playJob(Number(code.slice(3))); // a click on the job board
     const action = KEYS[state.name][code];
     if (action) action();
   }

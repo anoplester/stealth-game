@@ -56,6 +56,48 @@ globalThis.NM = globalThis.NM || {};
       block(ctx, w * 0.62, 8, w * 0.3, h - 16, COLOUR.paper);
       for (let y = 15; y < h - 16; y += 11) block(ctx, w * 0.62, y, w * 0.17, 5, COLOUR.ink);
     },
+    sofa(ctx, w, h) {
+      block(ctx, 0, 0, w, h, '#7a3b8f', 12);
+      block(ctx, w > h ? 8 : w * 0.34, w > h ? h * 0.34 : 8, w > h ? w - 16 : w * 0.62, w > h ? h * 0.62 : h - 16, '#a566bb', 8);
+      if (w > h) block(ctx, w / 2 - 2, h * 0.38, 4, h * 0.55, '#7a3b8f');
+      else block(ctx, w * 0.38, h / 2 - 2, w * 0.55, 4, '#7a3b8f');
+    },
+    barrels(ctx, w, h) {
+      const r = Math.min(w, h) / 2;
+      const along = w > h ? [1, 0] : [0, 1];
+      for (let at = r; at <= Math.max(w, h) - r + 1; at += r * 2) {
+        const x = along[0] ? at : r;
+        const y = along[1] ? at : r;
+        ellipse(ctx, x, y, r, r, COLOUR.woodDark);
+        ellipse(ctx, x, y, r - 5, r - 5, COLOUR.wood);
+        ellipse(ctx, x, y, r - 12, r - 12, '#8f99a8');
+        ellipse(ctx, x, y, r - 16, r - 16, COLOUR.wood);
+      }
+    },
+    rope(ctx, w, h) {
+      for (const [size, colour] of [[1, '#b08a4a'], [0.8, '#e0c084'], [0.6, '#b08a4a'], [0.42, '#e0c084'], [0.22, '#b08a4a']]) {
+        ellipse(ctx, w / 2, h / 2, (w / 2) * size, (h / 2) * size, colour);
+      }
+    },
+    harp(ctx, w, h) {
+      ctx.strokeStyle = COLOUR.paper;
+      ctx.lineWidth = 2;
+      for (let i = 1; i < 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo((w * i) / 8, h * 0.12);
+        ctx.lineTo((w * i) / 8, h * (0.95 - i * 0.08));
+        ctx.stroke();
+      }
+      ctx.strokeStyle = COLOUR.mustard;
+      ctx.lineWidth = 10;
+      ctx.stroke(new Path2D(`M8 ${h - 6} L8 12 C${w * 0.4} -8 ${w * 0.6} 30 ${w - 6} 10 L8 ${h - 6}`));
+    },
+    statue(ctx, w, h) {
+      block(ctx, 0, 0, w, h, '#a9b0bd', 8);
+      block(ctx, 6, 6, w - 12, h - 12, '#cfd5df', 6);
+      ellipse(ctx, w / 2, h / 2, w * 0.36, h * 0.24, COLOUR.paper);
+      ellipse(ctx, w / 2, h / 2, w * 0.16, h * 0.17, '#e6eaf0');
+    },
     bars(ctx, w, h) {
       block(ctx, 0, 0, w, h, '#8f99a8', 2);
       for (let x = 8; x < w - 6; x += 16) block(ctx, x, 3, 7, h - 6, '#dfe5ec', 2);

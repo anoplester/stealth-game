@@ -1,26 +1,33 @@
-// Codex: everyone and everything in the house as pictures, read straight from the game's own lists.
+// Codex: everyone and everything in the houses as large pictures, read straight from the game's own lists.
 globalThis.NM = globalThis.NM || {};
 
 (function (NM) {
   const { COLOUR, text, sheet, tag } = NM.paper;
-  const STATE_USE = { Calm: 'on the round', Curious: 'comes to look', Searching: 'checks cover', Alarm: 'chases you' };
+  const EDGE = 10;
 
-  function cell(ctx, x, y, w, h, name, use, colour = COLOUR.paper) {
-    sheet(ctx, x, y, w, h, colour);
-    text(ctx, name, x + w / 2, y + h - 62, 33, COLOUR.ink, 'center');
-    text(ctx, use, x + w / 2, y + h - 25, 28, COLOUR.blueDark, 'center');
-  }
-
-  function drawCone(ctx, x, y, strength) {
+  function drawCone(ctx, x, y, strength, length) {
     ctx.save();
     ctx.globalAlpha = strength;
     ctx.fillStyle = COLOUR.porter;
     ctx.beginPath();
     ctx.moveTo(x, y);
-    ctx.arc(x, y, 150, -0.5, 0.5);
+    ctx.arc(x, y, length, -0.45, 0.45);
     ctx.fill();
     ctx.restore();
   }
+
+  // One row of cards: a picture from draw(kind, x, y) and one or two words under it.
+  function row(ctx, kinds, left, top, width, height, colour, draw) {
+    const each = width / kinds.length;
+    kinds.forEach(([kind, name], i) => {
+      const x = left + i * each;
+      sheet(ctx, x, top, each - EDGE, height, colour);
+      draw(kind, x + (each - EDGE) / 2, top + (height - 40) / 2 + 4);
+      text(ctx, name, x + (each - EDGE) / 2, top + height - 24, 33, COLOUR.ink, 'center');
+    });
+  }
+
+  const named = (kinds) => Object.entries(kinds).map(([kind, { name }]) => [kind, name]);
 
   function drawCodex(ctx, view) {
     ctx.fillStyle = COLOUR.creamDark;
@@ -28,35 +35,33 @@ globalThis.NM = globalThis.NM || {};
     const { KINDS: porters, STATE } = NM.porters;
     const { KINDS: covers } = NM.cover;
     const { KINDS: tools } = NM.tools;
-    const counts = [[porters, 'porters'], [covers, 'kinds of cover'], [tools, 'tools'], [STATE, 'alert states']]
-      .map(([list, word]) => `${Object.keys(list).length} ${word}`).join(', ');
-    NM.drawPanel.drawTopBar(ctx, view.w, 84, 'CODEX', counts);
+    const counts = [[porters, 'porter kinds'], [covers, 'covers'], [tools, 'tools'], [STATE, 'alert states']]
+      .map(([list, word]) => `${Object.keys(list).length} ${word}`).join('   ');
+    NM.drawPanel.drawTopBar(ctx, view.w, 84, 'CODEX', counts, 44);
 
-    Object.entries(porters).forEach(([kind, { name, about }], i) => {
-      const x = 18 + i * 250;
-      cell(ctx, x, 98, 240, 226, name, about);
-      drawCone(ctx, x + 84, 176, 0.35);
-      NM.drawPeople.drawPorterBody(ctx, { kind, x: x + 84, y: 170, facing: 0 }, 1.42);
+    const width = view.w - EDGE;
+    row(ctx, named(porters), EDGE, 94, width, 224, COLOUR.paper, (kind, x, y) => {
+      if (kind === 'dozer') text(ctx, 'Zz', x + 70, y - 58, 44, COLOUR.ink, 'center', '900');
+      else drawCone(ctx, x - 20, y, 0.35, 116);
+      NM.drawPorters.drawPorterKind(ctx, kind, x - (kind === 'polisher' ? 28 : 18), y, 0, kind === 'pair' ? 1.35 : 1.5);
     });
-    Object.entries(tools).forEach(([kind, { name, about }], i) => {
-      const x = 768 + i * 250;
-      cell(ctx, x, 98, 244, 226, name, about, '#fff0b8');
-      NM.drawPanel.drawToolIcon(ctx, kind, x + 122, 172, 1.9);
+    row(ctx, named(covers), EDGE, 328, width, 176, COLOUR.paper, (kind, x, y) => {
+      const { w, h } = covers[kind];
+      const drop = kind === 'screen' ? 20 : kind === 'curtain' ? 8 : 0;
+      NM.drawCover.drawCover(ctx, { kind, x, y: y + drop }, Math.min(160 / w, (kind === 'curtain' ? 84 : 104) / h, 1.4));
     });
-    Object.entries(covers).forEach(([kind, { name, about }], i) => {
-      const x = 18 + i * 312;
-      cell(ctx, x, 336, 300, 210, name, about);
-      NM.drawCover.drawCover(ctx, { kind, x: x + 150, y: kind === 'screen' ? 424 : 400 }, kind === 'plant' ? 1.4 : kind === 'screen' ? 1.05 : 1.2);
+    row(ctx, named(tools), EDGE, 514, width, 160, '#ffedaa', (kind, x, y) => {
+      NM.drawTools.drawToolIcon(ctx, kind, x, y + (kind === 'bird' ? 6 : 0), kind === 'sheet' || kind === 'forgery' ? 1.55 : 1.75);
     });
     Object.values(STATE).forEach((state, i) => {
-      const x = 18 + i * 312;
-      sheet(ctx, x, 558, 300, 168, COLOUR.paper);
-      drawCone(ctx, x + 56, 618, 0.2 + i * 0.18);
-      NM.drawPeople.drawPorterBody(ctx, { kind: 'walker', x: x + 46, y: 618, facing: 0 }, 0.9);
-      tag(ctx, state, x + 210, 618, 31, NM.drawPanel.STATE_COLOUR[state], COLOUR.paper);
-      text(ctx, STATE_USE[state], x + 150, 698, 29, COLOUR.ink, 'center');
+      const each = width / Object.keys(STATE).length;
+      const x = EDGE + i * each;
+      sheet(ctx, x, 684, each - EDGE, 106, COLOUR.paper);
+      drawCone(ctx, x + 56, 737, 0.2 + i * 0.18, 104);
+      NM.drawPorters.drawPorterBody(ctx, { kind: 'walker', x: x + 46, y: 737, facing: 0 }, 1.05);
+      tag(ctx, state, x + 206, 737, 32, NM.drawPanel.STATE_COLOUR[state], COLOUR.paper);
     });
-    NM.drawScreens.button(ctx, 'C  Close', 'KeyC', 545, 738, 190, 52);
+    NM.drawScreens.addButton('KeyC', 0, 0, view.w, view.h); // a click anywhere closes it
   }
 
   NM.drawCodex = { drawCodex };

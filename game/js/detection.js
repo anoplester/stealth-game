@@ -8,13 +8,13 @@ globalThis.NM = globalThis.NM || {};
   const SHUT_SECONDS = 14;
   const COOL_PER_SECOND = 0.35;
 
-  function isDisguised(player) {
-    return Boolean(player.hiddenIn || (player.sheetedAt && !player.sheetSpotted));
+  function isDisguised(player, game) {
+    return Boolean(player.hiddenIn || (player.sheetedAt && !player.sheetSpotted) || NM.cover.curtainOver(game, player));
   }
 
   function canSeePlayer(porter, game) {
     const player = game.player;
-    if (isDisguised(player) || player.unseenFor > 0) return false;
+    if (NM.noise.isAsleep(porter) || isDisguised(player, game) || player.unseenFor > 0) return false;
     const blockers = NM.cover.sightBlockers(game);
     const edges = [[0, 0], [-14, 0], [14, 0], [0, -14], [0, 14]];
     return edges.filter(([x, y]) =>

@@ -6,11 +6,12 @@ globalThis.NM = globalThis.NM || {};
   const CREEP = 82;
   const RADIUS = 20;
   const REACH = 66;
+  const STEP_LENGTH = 46; // pixels between two steps that can be heard
 
   function createPlayer(start) {
     return {
       x: start.x, y: start.y, facing: start.facing || 0, creeping: false, moving: false, carrying: [],
-      hiddenIn: null, sheetedAt: null, sheetSpotted: false, unseenFor: 0,
+      hiddenIn: null, sheetedAt: null, sheetSpotted: false, unseenFor: 0, stillFor: 0, silentFor: 0, walked: 0,
     };
   }
 
@@ -19,6 +20,8 @@ globalThis.NM = globalThis.NM || {};
     const length = Math.hypot(input.x, input.y);
     player.creeping = input.creep;
     player.moving = length > 0 && !player.hiddenIn;
+    player.silentFor = Math.max(0, player.silentFor - dt);
+    player.stillFor = player.moving ? 0 : player.stillFor + dt;
     if (!player.moving) return;
     player.sheetedAt = null;
     const dx = input.x / length;
@@ -27,16 +30,27 @@ globalThis.NM = globalThis.NM || {};
     player.facing = Math.atan2(dy, dx);
     player.x += dx * speed * dt;
     player.y += dy * speed * dt;
-    for (const cover of game.covers) {
-      if (NM.cover.pushOut(player, RADIUS, NM.cover.coverRect(cover)) && cover.pushable) {
-        if (NM.cover.pushCover(cover, game, dx, dy, dt)) game.pushedAt = game.time;
-      }
+    hearSteps(game, speed * dt);
+    for (const cover of NM.cover.solidCovers(game)) {
+      if (!NM.cover.pushOut(player, RADIUS, NM.cover.coverRect(cover))) continue;
+      if (cover.pushable && NM.cover.pushCover(cover, game, dx, dy, dt)) game.pushedAt = game.time;
+      if (cover.kind === 'piano') NM.cover.bumpPiano(cover, game);
     }
     for (const object of game.objects) {
       if (!object.carried) NM.cover.pushOut(player, RADIUS, NM.cover.objectRect(object));
     }
     const solid = game.walls.concat(NM.building.shutDoors(game), NM.building.decorRects(game));
     for (const rect of solid) NM.cover.pushOut(player, RADIUS, rect);
+  }
+
+  // Creeping and felt shoes make no sound.
+  function hearSteps(game, distance) {
+    const player = game.player;
+    if (player.creeping || player.silentFor > 0) return;
+    player.walked += distance;
+    if (player.walked < STEP_LENGTH) return;
+    player.walked = 0;
+    NM.noise.makeNoise(game, 'step', player.x, player.y);
   }
 
   function nearest(point, things, reach) {

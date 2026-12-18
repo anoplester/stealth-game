@@ -3,6 +3,7 @@ globalThis.ROUTES = (function () {
   const { goTo, waitUntil, holdUntil } = globalThis.PLANNER;
 
   function helper(NM, current) {
+    const press = (key) => ({ hold: [], press: key });
     const object = (id) => current().objects.find((o) => o.id === id);
     const porter = (id) => current().porters.find((p) => p.id === id);
     const spotOf = (id) => {
@@ -10,7 +11,7 @@ globalThis.ROUTES = (function () {
       return { x, y };
     };
     function* take(id, linger) {
-      yield* goTo(NM, current, spotOf(id), 60, linger);
+      yield* goTo(NM, current, spotOf(id), 62, linger);
       for (let tries = 0; tries < 4 && !object(id).carried; tries++) yield { hold: [], press: 'e' };
       if (!object(id).carried) throw new Error(`could not take ${id}`);
     }
@@ -34,7 +35,16 @@ globalThis.ROUTES = (function () {
       yield* waitUntil(current, (g) => !NM.detection.isExitShut(g), 'the exit to open');
       yield* holdUntil(current, ['d'], (g) => g.won, 'walking out', 20);
     };
-    return { object, porter, spotOf, take, swap, forge, leave, go: (x, y, r) => goTo(NM, current, { x, y }, r) };
+    return { press, object, porter, spotOf, take, swap, forge, leave, go: (x, y, r) => goTo(NM, current, { x, y }, r) };
+  }
+
+  function* frontParlour(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-vase');
+    yield* h.take('spare-teapot');
+    yield* h.swap('vase');
+    yield* h.swap('teapot');
+    yield* h.leave();
   }
 
   function* clockRoom(NM, current) {
@@ -42,7 +52,7 @@ globalThis.ROUTES = (function () {
     yield* h.take('spare-clock');
     yield* h.take('spare-globe');
     yield* h.take('spare-vase');
-    yield* h.swap('clock', 4); // Mabel looks away only briefly
+    yield* h.swap('clock', 6);
     yield* h.swap('globe');
     yield* h.swap('vase');
     yield* h.leave();
@@ -64,16 +74,20 @@ globalThis.ROUTES = (function () {
     yield* h.leave();
   }
 
-  function* longHall(NM, current, order = ['vase', 'globe']) {
+  function* longHall(NM, current) {
     const h = helper(NM, current);
     const crate = () => current().covers.find((c) => c.id === 'hall-crate');
+    yield* h.take('spare-vase');
+    yield* h.take('spare-globe');
     yield* h.go(176, 425, 22);
-    yield* waitUntil(current, () => h.porter('pim').x > 560, 'Pim to be far away');
     yield* holdUntil(current, ['d'], () => crate().x > 735, 'pushing the crate');
     yield* h.take('gramophone');
-    for (const id of order) yield* h.forge(id);
+    yield* h.swap('globe');
+    yield* h.swap('vase');
     yield* h.leave();
   }
 
-  return { 'clock-room': clockRoom, 'counting-house': countingHouse, 'long-hall': longHall };
+  return {
+    'front-parlour': frontParlour, 'clock-room': clockRoom, 'long-hall': longHall, 'counting-house': countingHouse,
+  };
 })();

@@ -52,13 +52,13 @@
     ctx.clip();
     NM.drawBoard.drawBoard(ctx, game, state.showRoutes);
     ctx.restore();
-    NM.drawPanel.drawTopBar(ctx, VIEW.w, TOP_BAR);
+    NM.drawPanel.drawPlayBar(ctx, VIEW.w, TOP_BAR, game);
     NM.drawPanel.drawSidePanel(ctx, game, PANEL.x, PANEL.y, PANEL.w);
   }
 
   const DRAW = {
     title: () => NM.drawScreens.drawTitle(ctx, VIEW),
-    jobs: () => NM.drawScreens.drawJobSelect(ctx, VIEW, state.best),
+    jobs: () => NM.drawJobBoard.drawJobBoard(ctx, VIEW, state),
     codex: () => NM.drawCodex.drawCodex(ctx, VIEW),
     play: drawPlay,
     paused: () => { drawPlay(); NM.drawScreens.drawPaused(ctx, CARD.x, CARD.y); },

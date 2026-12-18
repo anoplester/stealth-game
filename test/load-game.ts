@@ -5,7 +5,8 @@ import vm from 'node:vm';
 
 const ROOT = join(import.meta.dirname, '..');
 const RULES = [
-  'sight', 'memory', 'porters', 'searching', 'detection', 'cover', 'building', 'paths', 'light', 'player', 'tools', 'job-list', 'jobs',
+  'sight', 'memory', 'porters', 'searching', 'detection', 'noise', 'pair', 'polisher', 'cover', 'building', 'paths', 'light', 'player', 'tools',
+  'house-1-plum', 'job-list', 'jobs',
 ];
 export const STEP = 1 / 60;
 export const STILL = { x: 0, y: 0, creep: false };
@@ -24,10 +25,10 @@ export function playRoute(context: any, game: any, route: Iterable<any>): void {
   const { NM } = context;
   for (const command of route) {
     if (command.press === 'e') NM.player.useHands(game);
-    if (command.press === '1' || command.press === '2') game.toolIndex = Number(command.press) - 1;
+    if (/^[1-5]$/.test(command.press ?? '')) game.toolIndex = Number(command.press) - 1;
     if (command.press === ' ') NM.tools.useTool(game, null);
     const held = (key: string) => (command.hold.includes(key) ? 1 : 0);
-    const input = { x: held('d') - held('a'), y: held('s') - held('w'), creep: false };
+    const input = { x: held('d') - held('a'), y: held('s') - held('w'), creep: held('shift') === 1 };
     for (let i = 0; i < 12 && !game.won; i++) NM.jobs.updateGame(game, input, STEP);
     game.sounds = [];
   }

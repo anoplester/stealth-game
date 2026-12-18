@@ -16,19 +16,21 @@ globalThis.NM = globalThis.NM || {};
     porter.path = [];
     porter.wait = 0;
     porter.react = REACT_SECONDS;
+    porter.onlyAToy = false;
   }
 
   // A sitter never gets up. They call the nearest porter who is walking a calm round.
   function callForHelp(sitter, game, spot) {
     const helper = game.porters
-      .filter((p) => p.kind !== 'sitter' && p.state === NM.porters.STATE.CALM)
+      .filter((p) => p.kind !== 'sitter' && p.state === NM.porters.STATE.CALM && !NM.noise.isAsleep(p))
       .sort((a, b) => Math.hypot(a.x - spot.x, a.y - spot.y) - Math.hypot(b.x - spot.x, b.y - spot.y))[0];
     if (helper) goAndLook(helper, spot);
   }
 
   function reactToGap(porter, game, entry) {
     if (porter.state !== NM.porters.STATE.CALM) return;
-    if (entry.type === 'object') game.notices += 1; // a moved crate brings them over, but is no gap
+    // A moved crate brings them over but is no gap, and what the polisher moved is not your doing.
+    if (entry.type === 'object' && !NM.polisher.leftThisGap(game, entry)) game.notices += 1;
     game.sounds.push({ name: 'notice', x: porter.x, y: porter.y });
     goAndLook(porter, entry, entry);
     if (porter.kind === 'sitter') callForHelp(porter, game, entry);
@@ -95,7 +97,9 @@ globalThis.NM = globalThis.NM || {};
     }
     if (!NM.porters.followPath(porter, game, dt)) return;
     porter.wait += dt;
-    if (porter.wait > SPOT_SECONDS) startSearch(porter, game);
+    if (porter.wait < SPOT_SECONDS) return;
+    if (porter.onlyAToy) calmDown(porter); // a wind-up bird: nothing to look for
+    else startSearch(porter, game);
   }
 
   function search(porter, game, dt) {

@@ -6,10 +6,15 @@ globalThis.NM = globalThis.NM || {};
   const RULE = 'They remember the room. Leave it as they saw it.';
   const STATE_COLOUR = { Calm: COLOUR.greenDark, Curious: '#8a5600', Searching: COLOUR.ink, Alarm: COLOUR.missing };
 
-  function drawTopBar(ctx, width, height, title = 'NOTHING MOVED', words = RULE) {
+  function drawTopBar(ctx, width, height, title, words, size = 40) {
     block(ctx, 0, 0, width, height, COLOUR.ink);
     text(ctx, title, 22, height / 2 + 1, 33, COLOUR.exit);
-    text(ctx, words, width - 22, height / 2 + 1, 37, COLOUR.paper, 'right');
+    text(ctx, words, width - 22, height / 2 + 1, size, COLOUR.paper, 'right');
+  }
+
+  function drawPlayBar(ctx, width, height, game) {
+    drawTopBar(ctx, width, height, 'NOTHING MOVED', RULE, 33);
+    NM.paper.tag(ctx, `Job ${game.job.number} of ${NM.jobList.length}`, 378, height / 2, 28, COLOUR.exit, COLOUR.ink);
   }
 
   // The most urgent thing to say now: {heading, lines, colour}.
@@ -29,6 +34,7 @@ globalThis.NM = globalThis.NM || {};
       return { heading: `${noticing.name} noticed`, lines: [`${kind} ${type === 'cover' ? 'moved!' : 'gone!'}`, 'Stay hidden.'], colour: COLOUR.missing };
     }
     if (game.message) return { heading: 'Not yet', lines: [game.message.words], colour: COLOUR.blueDark };
+    if (game.player.silentFor > 0) return { heading: `Silent  ${Math.ceil(game.player.silentFor)}`, lines: ['Nobody hears', 'your steps.'], colour: COLOUR.greenDark };
     if (game.player.sheetedAt) return { heading: 'Keep still', lines: ['You are', `the ${game.player.sheetedAt.kind}.`], colour: COLOUR.greenDark };
     return { heading: game.job.challenge, lines: game.job.hint, colour: COLOUR.blueDark };
   }
@@ -40,13 +46,29 @@ globalThis.NM = globalThis.NM || {};
     news.lines.forEach((line, i) => text(ctx, line, x + 16, y + 70 + i * 34, 30, COLOUR.paper));
   }
 
+  // Partners share one line. The word is the more worried of the two.
+  function porterRows(game) {
+    const worry = Object.values(NM.porters.STATE);
+    return game.porters.filter((p) => !p.follows).map((porter) => {
+      const partner = game.porters.find((p) => p.follows === porter.id);
+      const state = partner && worry.indexOf(partner.state) > worry.indexOf(porter.state) ? partner.state : porter.state;
+      return {
+        kind: porter.kind, name: partner ? `${porter.name}+${partner.name}` : porter.name, state,
+        word: NM.noise.isAsleep(porter) ? 'Asleep' : state,
+      };
+    });
+  }
+
   function drawPorterList(ctx, game, x, y, w) {
     sheet(ctx, x, y, w, 162, COLOUR.paper);
-    game.porters.forEach((porter, i) => {
-      const middle = y + 30 + i * 51;
-      NM.drawPeople.drawPorterBody(ctx, { kind: porter.kind, x: x + 28, y: middle, facing: 0 }, 0.5);
-      text(ctx, porter.name, x + 64, middle, 29, COLOUR.ink);
-      tag(ctx, porter.state, x + w - 72, middle, 23, STATE_COLOUR[porter.state], COLOUR.paper);
+    const rows = porterRows(game);
+    const each = Math.min(51, 154 / rows.length);
+    const size = rows.length > 3 ? 25 : 29;
+    rows.forEach((row, i) => {
+      const middle = y + 4 + each / 2 + i * each + (rows.length < 3 ? 14 : 0);
+      NM.drawPorters.drawPorterKind(ctx, row.kind, x + 28, middle, 0, each > 45 ? 0.5 : 0.4);
+      text(ctx, row.name, x + 60, middle, size, COLOUR.ink);
+      tag(ctx, row.word, x + w - 72, middle, each > 45 ? 23 : 21, STATE_COLOUR[row.state], COLOUR.paper);
     });
   }
 
@@ -71,24 +93,18 @@ globalThis.NM = globalThis.NM || {};
     });
   }
 
-  function drawToolIcon(ctx, kind, x, y, scale) {
-    if (kind === 'sheet') return NM.drawPeople.drawSheeted(ctx, 'vase', x, y, scale);
-    NM.drawObjects.drawObject(ctx, 'clock', x, y, scale * 0.95);
-    NM.drawObjects.fillSilhouette(ctx, 'clock', x, y, scale * 0.95, 'rgba(255, 250, 240, 0.72)');
-    NM.drawObjects.outlineObject(ctx, 'clock', x, y, scale * 0.95, COLOUR.blueDark, 3, []);
-  }
-
   function drawToolbar(ctx, game, x, y, w) {
-    if (!game.tools.length) return;
     const each = w / game.tools.length;
+    const narrow = game.tools.length > 2;
     game.tools.forEach((tool, i) => {
-      const chosen = i === game.toolIndex;
       const left = x + i * each;
-      sheet(ctx, left, y, each - (i < game.tools.length - 1 ? 8 : 0), 76, chosen ? COLOUR.exit : COLOUR.paper);
-      text(ctx, String(i + 1), left + 12, y + 38, 32, COLOUR.ink);
-      drawToolIcon(ctx, tool.kind, left + 66, y + 38, 0.95);
-      const words = tool.left === undefined ? '' : `x${tool.left}`;
-      text(ctx, words, left + 102, y + 38, 31, COLOUR.ink);
+      sheet(ctx, left, y, each - (i < game.tools.length - 1 ? 8 : 0), 76, i === game.toolIndex ? COLOUR.exit : COLOUR.paper);
+      ctx.save();
+      ctx.globalAlpha = tool.left === 0 ? 0.3 : 1;
+      NM.drawTools.drawToolIcon(ctx, tool.kind, left + (narrow ? each * 0.48 : 66), y + (narrow ? 32 : 38), narrow ? 0.68 : 0.95);
+      ctx.restore();
+      text(ctx, String(i + 1), left + 8, y + (narrow ? 18 : 38), narrow ? 24 : 32, COLOUR.ink);
+      if (tool.left !== undefined) text(ctx, `x${tool.left}`, left + each - 14, y + (narrow ? 60 : 38), narrow ? 24 : 31, COLOUR.ink, 'right');
     });
   }
 
@@ -118,5 +134,5 @@ globalThis.NM = globalThis.NM || {};
     drawLegend(ctx, x, top, w);
   }
 
-  NM.drawPanel = { STATE_COLOUR, currentNews, drawTopBar, drawSidePanel, drawToolIcon };
+  NM.drawPanel = { STATE_COLOUR, currentNews, drawTopBar, drawPlayBar, drawSidePanel };
 })(globalThis.NM);

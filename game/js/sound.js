@@ -62,6 +62,10 @@ globalThis.NM = globalThis.NM || {};
 
   const EFFECTS = {
     footstep: (t, near) => { tone(110, t, 0.09, 0.5 * near, 'sine', 60); rustle(t, 0.06, 0.5 * near, 900); },
+    playerStep: (t) => rustle(t, 0.04, 0.16, 500),
+    bump: (t) => tune(t, [98, 104, 147, 156], 0.02, 0.9, 0.3),
+    windUp: (t) => { for (let i = 0; i < 6; i++) rustle(t + i * 0.09, 0.03, 0.5, 3000); },
+    bird: (t, near) => [0, 0.16, 0.32, 0.6].forEach((at) => tone(1900, t + at, 0.12, 0.3 * near, 'sine', 2900)),
     take: (t) => tune(t, [523, 784], 0.07, 0.18, 0.22),
     place: (t) => { tone(196, t, 0.14, 0.4, 'sine', 120); rustle(t, 0.08, 0.3, 1500); },
     cloth: (t) => rustle(t, 0.35, 0.7, 2400),
