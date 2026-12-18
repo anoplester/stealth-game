@@ -16,8 +16,9 @@
 
   // Everyone in a job. The second of a pair has no round of their own: they take the leader's.
   function createPorters(job) {
-    return job.porters.map((data) =>
-      createPorter(data.follows ? { ...data, stops: job.porters.find((p) => p.id === data.follows).stops } : data));
+    return job.porters.map((data) => createPorter({
+      ...data, lantern: job.night, stops: data.stops || job.porters.find((p) => p.id === data.follows).stops,
+    }));
   }
 
   function createPorter(data) {
@@ -25,7 +26,7 @@
     const start = data.stops[0];
     const behind = data.follows ? 60 : 0;
     return {
-      fov: kind.fov, range: kind.range, ...data,
+      fov: kind.fov, range: kind.range, ...data, lantern: Boolean(data.lantern),
       x: start.x - Math.cos(start.look) * behind, y: start.y - Math.sin(start.look) * behind, facing: start.look, state: STATE.CALM, stopIndex: 0, wait: 0, path: [],
       memory: [], noticed: null, suspicion: 0, peak: 0, react: 0, target: null, searchSpots: [],
       seesPlayer: false, lastSeen: null, walked: 0, onlyAToy: false, waryFor: 0, holding: null, trail: [], wasCalm: true, blockedFor: 0,
@@ -95,6 +96,7 @@
       turnTowards(porter, porter.stops[0].look, dt);
       return;
     }
+    NM.nightMemory.rememberWhatIsLit(porter, game);
     const noticed = NM.memory.noticeChanges(porter, game, dt);
     if (noticed) NM.searching.reactToGap(porter, game, noticed);
     if (porter.kind === 'sitter') NM.searching.mindFromChair(porter, game, dt);

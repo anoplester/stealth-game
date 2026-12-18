@@ -33,6 +33,7 @@
   // At the start of a job a porter knows everything they can see from the stops on their round.
   // Counters have it all written down. Nobody keeps track of the spares.
   function learnRound(porter, game) {
+    if (NM.nightMemory.isNight(game)) return; // at night they start knowing nothing
     const blockers = NM.cover.sightBlockers(game);
     const stops = porter.stops.length ? porter.stops : [porter];
     porter.memory = thingsStandingIn(game)
@@ -45,6 +46,7 @@
 
   // After a search that finds nothing, the room as it now stands becomes the truth.
   function acceptNewLayout(porter, game) {
+    if (NM.nightMemory.isNight(game)) return NM.nightMemory.forgetGaps(porter);
     const standing = thingsStandingIn(game);
     const known = new Set(porter.memory.map((m) => m.id));
     porter.memory = standing
@@ -96,5 +98,5 @@
     return noticed;
   }
 
-  NM.memory = { matchQuality, isAt, learnRound, acceptNewLayout, forgiveGaps, howWrongIsIt, rememberedInView, noticeChanges };
+  NM.memory = { matchQuality, isAt, thingsStandingIn, recordThing, learnRound, acceptNewLayout, forgiveGaps, howWrongIsIt, rememberedInView, noticeChanges };
 })(globalThis.NM ??= {});
