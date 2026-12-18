@@ -58,6 +58,14 @@
     text(ctx, heading, x + w / 2, y + 58, 60, colour, 'center', '900');
   }
 
+  // The buttons along the foot of a card: [words, code, width], the first one bright.
+  function buttonRow(ctx, x, y, ...list) {
+    for (const [words, code, w] of list) {
+      button(ctx, words, code, x, y, w, 58, words === list[0][0] ? COLOUR.exit : COLOUR.creamDark);
+      x += w + 20;
+    }
+  }
+
   function drawPaused(ctx, x, y) {
     card(ctx, x, y, 640, 500, 'PAUSED', COLOUR.ink);
     const keys = [
@@ -68,18 +76,14 @@
       text(ctx, key, x + 270, y + 120 + i * 40, 29, COLOUR.blueDark, 'right');
       text(ctx, use, x + 300, y + 120 + i * 40, 29, COLOUR.ink);
     });
-    button(ctx, 'P  Go on', 'KeyP', x + 30, y + 420, 180);
-    button(ctx, 'R  Restart', 'KeyR', x + 230, y + 420, 180, 58, COLOUR.creamDark);
-    button(ctx, 'J  Jobs', 'KeyJ', x + 430, y + 420, 180, 58, COLOUR.creamDark);
+    buttonRow(ctx, x + 30, y + 420, ['P  Go on', 'KeyP', 180], ['R  Restart', 'KeyR', 180], ['J  Jobs', 'KeyJ', 180]);
   }
 
   function drawCaught(ctx, game, x, y) {
     card(ctx, x, y, 640, 320, 'CAUGHT', COLOUR.missing);
     text(ctx, `${game.caughtBy} has you by the collar.`, x + 320, y + 130, 34, COLOUR.ink, 'center');
     text(ctx, 'Try again from the last doorway.', x + 320, y + 180, 30, COLOUR.ink, 'center');
-    button(ctx, 'E  Doorway', 'KeyE', x + 30, y + 236, 190);
-    button(ctx, 'R  Restart', 'KeyR', x + 240, y + 236, 180, 58, COLOUR.creamDark);
-    button(ctx, 'J  Jobs', 'KeyJ', x + 440, y + 236, 170, 58, COLOUR.creamDark);
+    buttonRow(ctx, x + 30, y + 236, ['E  Doorway', 'KeyE', 190], ['R  Restart', 'KeyR', 180], ['J  Jobs', 'KeyJ', 170]);
   }
 
   function drawWon(ctx, game, x, y) {
@@ -94,9 +98,8 @@
       `Caught: ${game.timesCaught}`, `Time: ${Math.floor(game.time / 60)}:${String(Math.floor(game.time % 60)).padStart(2, '0')}`,
     ];
     facts.forEach((fact, i) => text(ctx, fact, x + 240, y + 180 + i * 40, 30, COLOUR.ink));
-    button(ctx, NM.screens.nextJob() < 0 ? 'Enter  All jobs' : 'Enter  Next job', 'Enter', x + 30, y + 390, 250);
-    button(ctx, 'R  Again', 'KeyR', x + 300, y + 390, 150, 58, COLOUR.creamDark);
-    button(ctx, 'J  Jobs', 'KeyJ', x + 470, y + 390, 140, 58, COLOUR.creamDark);
+    const next = NM.screens.nextJob() < 0 ? 'Enter  All jobs' : 'Enter  Next job';
+    buttonRow(ctx, x + 30, y + 390, [next, 'Enter', 250], ['R  Again', 'KeyR', 150], ['J  Jobs', 'KeyJ', 140]);
   }
 
   NM.drawScreens = { GRADE_COLOUR, buttonAt, clearButtons, button, addButton, drawTitle, drawPaused, drawCaught, drawWon };

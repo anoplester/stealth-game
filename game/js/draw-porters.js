@@ -1,6 +1,6 @@
 // Porters drawn from above: always coral, with a different outline for each kind.
 (function (NM) {
-  const { COLOUR, withShadow, tag, text, ellipse, block } = NM.paper;
+  const { COLOUR, line, withShadow, text, ellipse, block } = NM.paper;
   const SKIN = '#ffd9bd';
   const HAIR = '#4b2430';
   const PEAK = '#6d1c14';
@@ -22,12 +22,7 @@
       hands: [[20, -25], [27, 22]],
       under() {},
       over(ctx) {
-        ctx.strokeStyle = PEAK;
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(12, 22);
-        ctx.lineTo(50, 22);
-        ctx.stroke();
+        line(ctx, PEAK, 5, 12, 22, 50, 22);
         for (const turn of [-0.8, -0.4, 0, 0.4, 0.8]) {
           ctx.save();
           ctx.translate(42, 22);
@@ -90,12 +85,7 @@
       hands: [[20, -10], [38, 6]],
       under() {},
       over(ctx) {
-        ctx.strokeStyle = PEAK;
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(12, -16);
-        ctx.lineTo(60, 14);
-        ctx.stroke();
+        line(ctx, PEAK, 5, 12, -16, 60, 14);
         block(ctx, 50, -18, 24, 60, COLOUR.paper, 10);
         block(ctx, 53, -15, 18, 54, COLOUR.porterPale, 8);
         for (const y of [-5, 8, 21]) block(ctx, 53, y, 18, 3, COLOUR.porterDark);
@@ -190,9 +180,6 @@
       const { kind } = game.objects.find((o) => o.id === porter.holding);
       NM.drawObjects.drawObject(ctx, kind, porter.x + Math.cos(porter.facing) * 44, porter.y + Math.sin(porter.facing) * 44, 0.8);
     }
-    const below = porter.y + 64 > NM.building.HEIGHT - 26 ? porter.y - 66 : porter.y + 64;
-    const name = nameTag(porter, game);
-    if (name) tag(ctx, name, porter.x, below, 28, COLOUR.porterDark, COLOUR.paper);
     if (!asleep) return;
     const sway = Math.sin(game.time * 2) * 4;
     text(ctx, 'Z', porter.x + 44, porter.y - 44 + sway, 46, COLOUR.ink, 'center', '900');
@@ -222,16 +209,11 @@
     const leader = game.porters.find((p) => p.id === porter.follows);
     if (!leader || Math.hypot(leader.x - porter.x, leader.y - porter.y) > 200) return;
     ctx.save();
-    ctx.strokeStyle = COLOUR.porterDark;
-    ctx.lineWidth = 9;
     ctx.lineCap = 'round';
     ctx.setLineDash([1, 14]);
-    ctx.beginPath();
-    ctx.moveTo(porter.x, porter.y);
-    ctx.lineTo(leader.x, leader.y);
-    ctx.stroke();
+    line(ctx, COLOUR.porterDark, 9, porter.x, porter.y, leader.x, leader.y);
     ctx.restore();
   }
 
-  NM.drawPorters = { drawPorterBody, drawPorterKind, drawPorter, drawEarshot, drawPartnerLink };
+  NM.drawPorters = { drawPorterBody, drawPorterKind, drawPorter, nameTag, drawEarshot, drawPartnerLink };
 })(globalThis.NM ??= {});

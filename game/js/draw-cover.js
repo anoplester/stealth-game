@@ -1,16 +1,11 @@
 // Cover drawing: crate, wardrobe, folding screen, plant, piano and curtain, each centred on 0,0.
 (function (NM) {
-  const { COLOUR, withShadow, block, ellipse } = NM.paper;
+  const { COLOUR, line, withShadow, block, ellipse } = NM.paper;
 
   function crate(ctx, w, h) {
     block(ctx, -w / 2, -h / 2, w, h, COLOUR.woodDark, 3);
     for (let i = 0; i < 3; i++) block(ctx, -w / 2 + 7, -h / 2 + 7 + i * 22, w - 14, 19, COLOUR.wood);
-    ctx.strokeStyle = COLOUR.woodDark;
-    ctx.lineWidth = 9;
-    ctx.beginPath();
-    ctx.moveTo(-w / 2 + 8, h / 2 - 8);
-    ctx.lineTo(w / 2 - 8, -h / 2 + 8);
-    ctx.stroke();
+    line(ctx, COLOUR.woodDark, 9, -w / 2 + 8, h / 2 - 8, w / 2 - 8, -h / 2 + 8);
   }
 
   function wardrobe(ctx, w, h) {
@@ -43,12 +38,7 @@
       ctx.fillStyle = i % 2 ? '#f1dfae' : COLOUR.paper;
       shape(6);
       ctx.fill();
-      ctx.strokeStyle = COLOUR.woodDark;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(left + 4, foot + near[0] - 30);
-      ctx.lineTo(left + panel - 4, foot + near[1] - 30);
-      ctx.stroke();
+      line(ctx, COLOUR.woodDark, 4, left + 4, foot + near[0] - 30, left + panel - 4, foot + near[1] - 30);
       const middle = foot + (near[0] + near[1]) / 2 - 58;
       ellipse(ctx, left + panel / 2, middle, 10, 10, i % 2 ? COLOUR.blue : COLOUR.green);
       ellipse(ctx, left + panel / 2, middle, 4, 4, COLOUR.mustard);

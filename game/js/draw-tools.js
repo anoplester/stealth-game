@@ -12,12 +12,7 @@
     ctx.fill(new Path2D('M-28 -18 L-42 -11 L-27 -8 Z'));
     ellipse(ctx, -20, -17, 4, 4, COLOUR.paper);
     ellipse(ctx, -20, -17, 2, 2, COLOUR.ink);
-    ctx.strokeStyle = COLOUR.mustard; // the key in its back
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(6, -14);
-    ctx.lineTo(6, -24);
-    ctx.stroke();
+    NM.paper.line(ctx, COLOUR.mustard, 5, 6, -14, 6, -24); // the key in its back
     ellipse(ctx, 0, -29, 7, 6, COLOUR.mustard);
     ellipse(ctx, 12, -29, 7, 6, COLOUR.mustard);
   }

@@ -1,7 +1,7 @@
 // Room: floors, window light, shade, walls, vault doors and the exit. The parts that never
 // change are painted once and kept as a picture.
 (function (NM) {
-  const { COLOUR, withShadow, text, block } = NM.paper;
+  const { COLOUR, line, withShadow, text, block } = NM.paper;
   const kept = new Map();
 
   const FLOOR = {
@@ -121,22 +121,13 @@
     const colour = shut ? COLOUR.paper : COLOUR.ink;
     withShadow(ctx, 5, () => block(ctx, WIDTH - 166, from, 166, to - from, shut ? COLOUR.ink : COLOUR.exit, 8));
     text(ctx, shut ? 'SHUT' : 'EXIT', WIDTH - 84, middle - 20, 58, colour, 'center');
-    ctx.strokeStyle = colour;
-    ctx.lineWidth = 10;
-    ctx.beginPath();
     if (shut) {
-      ctx.moveTo(WIDTH - 110, middle + 20);
-      ctx.lineTo(WIDTH - 62, middle + 52);
-      ctx.moveTo(WIDTH - 62, middle + 20);
-      ctx.lineTo(WIDTH - 110, middle + 52);
+      line(ctx, colour, 10, WIDTH - 110, middle + 20, WIDTH - 62, middle + 52);
+      line(ctx, colour, 10, WIDTH - 62, middle + 20, WIDTH - 110, middle + 52);
     } else {
-      ctx.moveTo(WIDTH - 140, middle + 36);
-      ctx.lineTo(WIDTH - 44, middle + 36);
-      ctx.moveTo(WIDTH - 62, middle + 18);
-      ctx.lineTo(WIDTH - 40, middle + 36);
-      ctx.lineTo(WIDTH - 62, middle + 54);
+      line(ctx, colour, 10, WIDTH - 140, middle + 36, WIDTH - 44, middle + 36);
+      line(ctx, colour, 10, WIDTH - 62, middle + 18, WIDTH - 40, middle + 36, WIDTH - 62, middle + 54);
     }
-    ctx.stroke();
   }
 
   NM.drawRoom = { drawBuilding, drawVaultDoors, drawExit };

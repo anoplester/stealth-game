@@ -1,6 +1,6 @@
 // Board: puts one frame of the building together, from the floor up.
 (function (NM) {
-  const { COLOUR, tag, ellipse } = NM.paper;
+  const { COLOUR, ellipse } = NM.paper;
 
   function drawRoutes(ctx, game) {
     ctx.save();
@@ -21,10 +21,15 @@
     ctx.restore();
   }
 
-  function drawPrompt(ctx, game) {
+  // Who you are, what E would do here, and every porter's name.
+  function labels(game) {
     const { player } = game;
     const action = NM.player.actionHere(game);
-    if (action) tag(ctx, `E  ${action.verb}`, player.x, player.y - (player.carrying.length ? 88 : 56), 28, COLOUR.ink, COLOUR.paper);
+    return [
+      [player, NM.drawPeople.playerLabel(game), 31, COLOUR.playerDark, player.sheetedAt ? 70 : 56],
+      [player.carrying, action && `E  ${action.verb}`, 28, COLOUR.ink, player.carrying.length ? -88 : -64, player],
+      ...game.porters.map((p) => [p, NM.drawPorters.nameTag(p, game), 28, COLOUR.porterDark, 64]),
+    ].filter(([, words]) => words);
   }
 
   function drawBoard(ctx, game, showRoutes) {
@@ -56,7 +61,7 @@
       for (const cover of game.covers.filter((c) => c.soft)) NM.drawCover.drawCover(ctx, cover);
     });
     for (const porter of noticing) drawMemory.drawThought(ctx, porter);
-    drawPrompt(ctx, game);
+    NM.drawLabels.drawLabels(ctx, game, labels(game));
   }
 
   NM.drawBoard = { drawBoard };

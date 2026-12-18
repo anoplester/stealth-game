@@ -1,6 +1,6 @@
 // Job board: every job at once as a small plan, one column for each house.
 (function (NM) {
-  const { COLOUR, text, sheet, withShadow, ellipse, block } = NM.paper;
+  const { COLOUR, text, sheet, ellipse, block } = NM.paper;
   const TOP = 118;
   const HEADER = 46;
   const FOOT = 66;
@@ -9,6 +9,9 @@
 
   function paintPlan(ctx, job) {
     const game = NM.jobs.startJob(job);
+    // A porter who starts under the EXIT sign is shown a moment later on the same round.
+    const atExit = (p) => p.x > 870 && p.y > job.exit.from - 105 && p.y < job.exit.to + 105;
+    for (let i = 0; i < 400 && game.porters.some(atExit); i++) NM.jobs.updateGame(game, { x: 0, y: 0 }, 0.05);
     NM.drawRoom.drawBuilding(ctx, job);
     NM.drawRoom.drawExit(ctx, job, false);
     for (const cover of game.covers) NM.drawCover.drawCover(ctx, cover);
@@ -32,12 +35,13 @@
     ctx.drawImage(kept.get(key), x, y, w, h);
   }
 
-  function drawBadges(ctx, job, grade, x, y, w) {
-    withShadow(ctx, 3, () => block(ctx, x - 4, y - 4, 54, 48, COLOUR.ink, 8));
-    text(ctx, String(job.number), x + 23, y + 22, 36, COLOUR.paper, 'center', '900');
-    withShadow(ctx, 4, () => ellipse(ctx, x + w - 26, y + 26, 32, 32, COLOUR.paper));
-    ellipse(ctx, x + w - 26, y + 26, 27, 27, grade ? NM.drawScreens.GRADE_COLOUR[grade] : COLOUR.creamDark);
-    text(ctx, grade || '–', x + w - 26, y + 28, 42, COLOUR.paper, 'center', '900');
+  // The number and the grade stand beside the plan, so they hide nobody.
+  function drawBadges(ctx, job, grade, x, y) {
+    block(ctx, x - 25, y, 50, 44, COLOUR.ink, 8);
+    text(ctx, String(job.number), x, y + 24, 36, COLOUR.paper, 'center', '900');
+    ellipse(ctx, x, y + 82, 26, 26, COLOUR.paper);
+    ellipse(ctx, x, y + 82, 22, 22, grade ? NM.drawScreens.GRADE_COLOUR[grade] : COLOUR.creamDark);
+    text(ctx, grade || '–', x, y + 84, 36, COLOUR.paper, 'center', '900');
   }
 
   function drawFoot(ctx, view, job) {
@@ -65,12 +69,12 @@
       house.jobs.forEach((job, r) => {
         const h = row - 10;
         const w = h * NM.building.WIDTH / NM.building.HEIGHT;
-        const x = left + (column - EDGE - w) / 2;
+        const x = left + 10;
         const y = TOP + HEADER + 3 + r * row;
         const chosen = NM.jobList[state.selected] === job;
         sheet(ctx, x - 6, y - 5, w + 12, h + 10, chosen ? COLOUR.exit : COLOUR.paper, 6);
         drawPlan(ctx, job, x, y, w, h);
-        drawBadges(ctx, job, state.best[job.id], x, y, w);
+        drawBadges(ctx, job, state.best[job.id], x + w + 31, y);
         NM.drawScreens.addButton(`Job${job.number - 1}`, x, y, w, h);
       });
     });

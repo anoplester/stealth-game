@@ -1,6 +1,6 @@
 // People: the porters' cones and footsteps, and the player (always teal).
 (function (NM) {
-  const { COLOUR, withShadow, tag, ellipse } = NM.paper;
+  const { COLOUR, withShadow, ellipse } = NM.paper;
   const CONE_STRENGTH = { Calm: 0.5, Curious: 0.6, Searching: 0.66, Alarm: 0.78 };
 
   function drawCone(ctx, porter, game, heardOnly) {
@@ -43,14 +43,7 @@
   function drawSheeted(ctx, kind, x, y, scale = 1.5) {
     NM.drawObjects.outlineObject(ctx, kind, x, y, scale, COLOUR.player, 10, []);
     withShadow(ctx, 6, () => NM.drawObjects.fillSilhouette(ctx, kind, x, y, scale, COLOUR.paper));
-    ctx.strokeStyle = '#cfc6dd';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    for (const fold of [-18, 0, 18]) {
-      ctx.moveTo(x + fold * 0.6, y + 2);
-      ctx.lineTo(x + fold, y + 24 * scale);
-    }
-    ctx.stroke();
+    for (const fold of [-18, 0, 18]) NM.paper.line(ctx, '#cfc6dd', 4, x + fold * 0.6, y + 2, x + fold, y + 24 * scale);
     for (const side of [-9, 9]) {
       ellipse(ctx, x + side, y - 12, 7, 8, COLOUR.player);
       ellipse(ctx, x + side, y - 11, 3, 4, COLOUR.ink);
@@ -65,22 +58,22 @@
     });
   }
 
-  // drawCurtains comes between the player and their label, so a curtain covers one and not the other.
   function drawPlayer(ctx, game, drawCurtains) {
     const { player } = game;
     const curtain = NM.cover.curtainOver(game, player);
-    const at = player.hiddenIn || player;
     if (player.sheetedAt) drawSheeted(ctx, player.sheetedAt.kind, player.x, player.y);
     else if (!player.hiddenIn) {
       drawWren(ctx, player, 1.1);
       if (!curtain) drawBundle(ctx, player);
     }
     drawCurtains();
-    const hunted = game.porters.some((p) => p.state !== NM.porters.STATE.CALM);
-    const unseen = !game.porters.some((p) => p.seesPlayer);
-    const words = player.hiddenIn || player.sheetedAt || curtain ? 'YOU, HIDDEN' : hunted && unseen ? 'YOU, UNSEEN' : 'YOU';
-    const below = player.sheetedAt ? 70 : 52;
-    tag(ctx, words, Math.max(130, Math.min(990, at.x)), Math.min(772, at.y + below), 31, COLOUR.playerDark, COLOUR.paper);
+  }
+
+  function playerLabel(game) {
+    const { player } = game;
+    const hidden = player.hiddenIn || player.sheetedAt || NM.cover.curtainOver(game, player);
+    const hunted = game.porters.some((p) => p.state !== NM.porters.STATE.CALM) && !game.porters.some((p) => p.seesPlayer);
+    return hidden ? 'YOU, HIDDEN' : hunted ? 'YOU, UNSEEN' : 'YOU';
   }
 
   // Rings from footsteps on the far side of a wall.
@@ -121,5 +114,5 @@
     return !NM.sight.hasClearLine(game.player, porter, game.walls.concat(NM.building.shutDoors(game)));
   }
 
-  NM.drawPeople = { drawCone, drawWren, drawSheeted, drawPlayer, drawFootsteps, drawNoises, isHeardOnly };
+  NM.drawPeople = { drawCone, drawWren, drawSheeted, drawPlayer, playerLabel, drawFootsteps, drawNoises, isHeardOnly };
 })(globalThis.NM ??= {});

@@ -105,14 +105,7 @@
       block(ctx, 6, 46, w - 12, 12, COLOUR.paper);
     },
     harp(ctx, w, h) {
-      ctx.strokeStyle = COLOUR.paper;
-      ctx.lineWidth = 2;
-      for (let i = 1; i < 8; i++) {
-        ctx.beginPath();
-        ctx.moveTo((w * i) / 8, h * 0.12);
-        ctx.lineTo((w * i) / 8, h * (0.95 - i * 0.08));
-        ctx.stroke();
-      }
+      for (let i = 1; i < 8; i++) NM.paper.line(ctx, COLOUR.paper, 2, (w * i) / 8, h * 0.12, (w * i) / 8, h * (0.95 - i * 0.08));
       ctx.strokeStyle = COLOUR.mustard;
       ctx.lineWidth = 10;
       ctx.stroke(new Path2D(`M8 ${h - 6} L8 12 C${w * 0.4} -8 ${w * 0.6} 30 ${w - 6} 10 L8 ${h - 6}`));

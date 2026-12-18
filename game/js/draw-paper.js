@@ -33,11 +33,21 @@
     ctx.fillText(words, x, y);
   }
 
+  // A line through the points x1, y1, x2, y2, …
+  function line(ctx, colour, width, ...points) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.stroke(new Path2D(`M${points}`));
+  }
+
+  function tagSize(ctx, words, size) {
+    ctx.font = `bold ${size}px ${FONT}`;
+    return { w: ctx.measureText(words).width + size * 0.9, h: size * 1.45 };
+  }
+
   // A small label: a coloured paper strip with words on it, centred on x.
   function tag(ctx, words, x, y, size, background, colour) {
-    ctx.font = `bold ${size}px ${FONT}`;
-    const w = ctx.measureText(words).width + size * 0.9;
-    const h = size * 1.45;
+    const { w, h } = tagSize(ctx, words, size);
     withShadow(ctx, 3, () => {
       ctx.fillStyle = background;
       roundedRect(ctx, x - w / 2, y - h / 2, w, h, 5);
@@ -64,5 +74,5 @@
     withShadow(ctx, 4, () => block(ctx, x, y, w, h, colour, radius));
   }
 
-  NM.paper = { COLOUR, FONT, withShadow, roundedRect, text, tag, ellipse, block, sheet };
+  NM.paper = { COLOUR, FONT, withShadow, roundedRect, text, tag, tagSize, line, ellipse, block, sheet };
 })(globalThis.NM ??= {});

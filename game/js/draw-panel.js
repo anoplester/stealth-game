@@ -95,13 +95,7 @@
       NM.drawObjects.drawObject(ctx, object.kind, at, y + 80, 0.85);
       ctx.restore();
       if (!object.carried) return;
-      ctx.strokeStyle = COLOUR.greenDark;
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.moveTo(at + 14, y + 92);
-      ctx.lineTo(at + 24, y + 102);
-      ctx.lineTo(at + 40, y + 78);
-      ctx.stroke();
+      NM.paper.line(ctx, COLOUR.greenDark, 8, at + 14, y + 92, at + 24, y + 102, at + 40, y + 78);
     });
   }
 
