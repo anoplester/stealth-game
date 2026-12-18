@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-stealth-game-20261216-1200/anoplester/stealth-game/rank.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
 [![reward](https://make.fun/badge/best-stealth-game-20261216-1200/anoplester/stealth-game/reward.svg)](https://make.fun/bounty/best-stealth-game-20261216-1200?utm_source=github&utm_medium=readme&utm_campaign=best-stealth-game-20261216-1200)
 
-![A porter notices that the clock is gone while the player hides behind a crate](screenshots/1-cover.png)
+![A porter notices that the clock is gone while the player hides behind a crate](screenshots/1-cover.jpg)
 
 **They remember the room. Leave it as they saw it.**
 
@@ -21,15 +21,31 @@ porter who looks there sees a gap and comes to find out why. So:
 
 ## The jobs
 
-| Job | Rooms | Porters | The problem |
-| --- | --- | --- | --- |
-| The Clock Room | 4 | 3 | Mabel keeps the exit shut while her clock is missing |
-| The Counting House | 4 | 3 | The vault only opens for porters, and there is nothing in it to hide behind |
-| The Long Hall | 5 | 3 | Osk never looks away |
+12 jobs in 4 houses, with 50 rooms and 37 porters. Each job adds one new problem.
 
-There are three kinds of porter (Walker, Sitter, Counter), four kinds of cover (crate, wardrobe,
-folding screen, plant) and two tools (dust sheet, forgery). Window light makes you quicker to spot and
-shade slower. Being caught sends you back to the last doorway and costs you the grade, not the job.
+| | House | Job | Rooms | Porters | The problem |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Plum House | The Front Parlour | 3 | 2 | Fill each gap with a match |
+| 2 | Plum House | The Clock Room | 4 | 3 | Mabel keeps the exit shut while her clock is missing |
+| 3 | Plum House | The Long Hall | 5 | 3 | Osk never looks away; walk behind a pushed crate |
+| 4 | Fern House | The Palm Court | 4 | 2 | No cover near the lamp, so become the lamp under a dust sheet |
+| 5 | Fern House | The Counting House | 4 | 3 | The vault only opens for porters, and Quill counts what is inside |
+| 6 | Fern House | The Ballroom | 4 | 3 | Bright windows and only curtains to stand in |
+| 7 | Harbour House | The Night Shift | 4 | 4 | Two sleepers wake at footsteps; creep past them |
+| 8 | Harbour House | The Signal Room | 4 | 3 | Bosun never leaves, unless a wind-up bird sings |
+| 9 | Harbour House | The Music Room | 4 | 4 | Squeeze between two sleepers and loud pianos in felt shoes |
+| 10 | Marigold House | The Twins | 4 | 3 | Two porters, one memory, and the second looks behind |
+| 11 | Marigold House | The Spring Clean | 5 | 3 | The globe is always watched, until Dab moves it |
+| 12 | Marigold House | The Last Sale | 5 | 4 | Sleeper, twins and an exit keeper at once, and no spare chest |
+
+- **Porters (6 kinds):** Walker, Sitter, Counter, Dozer, Pair, Polisher.
+- **Cover (6 kinds):** crate, wardrobe, folding screen, plant, piano, curtain.
+- **Tools (5):** dust sheet, forgery, wind-up bird, felt shoes, door wedge.
+
+Window light makes you quicker to spot and shade slower. Being seen shuts the exit for a while; hide
+and they give up. Being caught sends you back to the last doorway and costs you the grade, not the job.
+
+![The job board: every job, with the grade earned in it](screenshots/2-jobs.jpg)
 
 ## Run it
 
@@ -39,16 +55,20 @@ Open `game/index.html` in Chrome. It needs no server and no internet connection.
 | --- | --- |
 | WASD or arrows, Shift | move, creep |
 | E | take, place, hide |
-| Click or Space, 1 and 2 | use a tool, choose a tool |
+| Click or Space, 1 to 3 | use a tool, choose a tool |
 | Tab | show the porters' routes |
 | P, R, M | pause, restart, mute |
 
 ## How it is built
 
 Plain JavaScript on one canvas, with no libraries and no asset files: the art is drawn and the sound
-is made in code. `game/index.html` loads the rules first (`sight.js`, `memory.js`, `porters.js`,
-`searching.js`, `detection.js`, `cover.js`), then the jobs and screens, then the drawing, and
-`main.js` last.
+is made in code. `game/index.html` loads, in this order:
+
+1. the rules, one file each: `porter-memory.js`, `vision-cones.js`, `patrols.js`, `searching.js`,
+   `detection.js`, `noise.js`, `pair.js`, `polisher.js`, `cover.js`, `light.js`, `tools.js`
+2. the four houses (`house-1-plum.js` to `house-4-marigold.js`), put together by `houses.js`
+3. the player, the keys, the screens and the sound
+4. the drawing (`draw-*.js`), and `main.js` last
 
 ## Check it
 
@@ -59,7 +79,7 @@ node --test
 MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-With Python, Playwright, Pillow and Chrome, `python tools/play_jobs.py` plays all three jobs in the
+With Python, Playwright, Pillow and Chrome, `python tools/play_jobs.py` plays all twelve jobs in the
 real game, and `python tools/take_screenshots.py` retakes the screenshots.
 
 ---
