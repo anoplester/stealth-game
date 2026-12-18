@@ -1,8 +1,8 @@
-"""Plays every job from start to exit with real keys, one unbroken session for each house, and checks
+"""Plays every job from start to exit with real keys, and checks that Enter leads on to the next job,
 being caught, restarting, near misses and the alarm calming down.
 
-Run: python tools/play_jobs.py            every part, a few at a time, each in its own Chrome
-     python tools/play_jobs.py house-1    only the named parts
+Run: python tools/play_jobs.py                           every part, a few at a time, each in its own Chrome
+     python tools/play_jobs.py clock-room caught         only the named parts
 """
 import concurrent.futures
 import subprocess
@@ -11,26 +11,27 @@ import sys
 from driver import Game
 
 TIME_LIMIT = 240  # seconds for one part; a part that hangs is stopped and counts as failed
-AT_ONCE = 5
+AT_ONCE = 6
 
 
-def play_house(game, house):
-    """One unbroken session: start the house's first job from the board, then press Enter after every win."""
+def play_job(game, job):
+    """Starts a job from the board, plays it to the end, then presses Enter to go on."""
     game.press("Enter")
-    ids = game.page.evaluate("house => NM.jobList.filter(j => j.house === house).map(j => j.id)", house)
-    game.choose_job(ids[0])
-    for job in ids:
-        started = game.look()
-        assert started["time"] < 0.3 and started["carrying"] == [], started
-        game.follow(f"ROUTES['{job}']")
-        result = game.look()
-        assert result["won"] and result["screen"] == "won", result
-        print(f"PASS  {result['job']}: grade {result['grade']}, {result['time']} s, carried {len(result['carrying'])}, "
-              f"gaps noticed {result['noticed']}, alarms {result['alarms']}, caught {result['caught']}", flush=True)
-        game.press("Enter")  # next job, or the job board after the last
-    grades = game.page.evaluate("() => NM.screens.state.best")
-    assert set(ids) <= set(grades), grades
-    print("PASS  job board shows grades:", "".join(grades[job] for job in ids))
+    game.choose_job(job)
+    started = game.look()
+    assert started["time"] < 0.3 and started["carrying"] == [], started
+    game.follow(f"ROUTES['{job}']")
+    result = game.look()
+    assert result["won"] and result["screen"] == "won", result
+    print(f"PASS  {result['job']}: grade {result['grade']}, {result['time']} s, carried {len(result['carrying'])}, "
+          f"gaps noticed {result['noticed']}, alarms {result['alarms']}, caught {result['caught']}")
+    assert game.page.evaluate("job => NM.screens.state.best[job]", job) == result["grade"]
+    ids = game.page.evaluate("NM.jobList.map(j => j.id)")
+    game.press("Enter")  # the next job, or the job board after the last
+    after = game.look()
+    following = ids[ids.index(job) + 1:][:1]
+    assert [game.page.evaluate("NM.current().job.id")] == following and after["screen"] == "play" if following else after["screen"] == "jobs", after
+    print("PASS  grade saved; Enter leads on")
 
 
 def check_caught_and_restart(game):
@@ -113,10 +114,10 @@ CHECKS = {"caught": check_caught_and_restart, "near-miss": check_near_miss, "ala
 
 def run_part(name):
     with Game() as game:
-        if name.startswith("house-"):
-            play_house(game, int(name[6:]) - 1)
-        else:
+        if name in CHECKS:
             CHECKS[name](game)
+        else:
+            play_job(game, name)
         assert not game.problems, game.problems
         print("PASS  no console problems")
 
@@ -132,8 +133,7 @@ def run_in_own_chrome(name):
 
 def all_parts():
     with Game() as game:
-        houses = game.page.evaluate("new Set(NM.jobList.map(j => j.house)).size")
-    return [f"house-{n + 1}" for n in range(houses)] + list(CHECKS)
+        return list(CHECKS) + game.page.evaluate("NM.jobList.map(j => j.id)")
 
 
 if __name__ == "__main__":

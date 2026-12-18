@@ -1,6 +1,4 @@
 // Cover drawing: crate, wardrobe, folding screen, plant, piano and curtain, each centred on 0,0.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, withShadow, block, ellipse } = NM.paper;
 
@@ -113,4 +111,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawCover = { drawCover };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

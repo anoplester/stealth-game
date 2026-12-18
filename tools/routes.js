@@ -76,7 +76,7 @@ globalThis.ROUTES = (function () {
 
   function* longHall(NM, current) {
     const h = helper(NM, current);
-    const crate = () => current().covers.find((c) => c.id === 'hall-crate');
+    const crate = () => current().covers.find((c) => c.id === 'crate');
     yield* h.take('spare-vase');
     yield* h.take('spare-globe');
     yield* h.go(176, 425, 22);

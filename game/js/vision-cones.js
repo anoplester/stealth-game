@@ -1,6 +1,4 @@
 // Sight: what can be seen from where. Cover and walls are rectangles {x, y, w, h} that stop a look.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const CONE_RAYS = 72;
 
@@ -67,4 +65,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.sight = { angleBetween, angleDifference, castLook, hasClearLine, canSeePoint, coneOutline };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

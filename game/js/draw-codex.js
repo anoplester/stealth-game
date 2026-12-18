@@ -1,6 +1,4 @@
 // Codex: everyone and everything in the houses as large pictures, read straight from the game's own lists.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, text, sheet, tag } = NM.paper;
   const EDGE = 10;
@@ -65,4 +63,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawCodex = { drawCodex };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

@@ -61,13 +61,13 @@ test('a poor match buys time compared with an empty gap', () => {
 
 test('a pushed crate is noticed', () => {
   const { NM, game } = newRoom();
-  game.covers.find((c: any) => c.id === 'crate-a').y += 90;
-  assert.ok(runUntil(NM, game, 30, () => game.porters.some((p: any) => p.noticed?.id === 'crate-a')));
+  game.covers.find((c: any) => c.id === 'crate').y += 90;
+  assert.ok(runUntil(NM, game, 30, () => game.porters.some((p: any) => p.noticed?.id === 'crate')));
 });
 
 test('cover stops a porter seeing the player', () => {
   const { NM, game, grubb } = newRoom();
-  const crate = game.covers.find((c: any) => c.id === 'crate-a');
+  const crate = game.covers.find((c: any) => c.id === 'crate');
   Object.assign(grubb, { x: crate.x - 200, y: crate.y, facing: 0 });
   Object.assign(game.player, { x: crate.x + 70, y: crate.y, hiddenIn: null });
   assert.equal(NM.detection.canSeePlayer(grubb, game), false);

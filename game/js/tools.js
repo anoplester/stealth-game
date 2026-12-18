@@ -1,6 +1,4 @@
 // Tools: dust sheet, forgery, wind-up bird, felt shoes and door wedge. Each tool is one small function.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const KINDS = {
     sheet: { name: 'Dust sheet', about: 'be the object' },
@@ -82,4 +80,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.tools = { KINDS, useTool };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

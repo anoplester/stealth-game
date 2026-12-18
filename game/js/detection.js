@@ -1,6 +1,4 @@
 // Detection: how quickly porters spot the player, near misses, the house alarm and the shut exit.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const CURIOUS_AT = 0.4;
   const CATCH_DISTANCE = 46;
@@ -101,4 +99,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.detection = { HOUSE_STEPS, canSeePlayer, raiseHouseAlarm, keeperWithGap, isExitShut, updateDetection };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

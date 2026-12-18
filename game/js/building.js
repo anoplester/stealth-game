@@ -1,6 +1,4 @@
 // Building: turns the wall list of a job into solid walls, doorways and self-closing vault doors.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const WIDTH = 1120;
   const HEIGHT = 820;
@@ -91,4 +89,4 @@ globalThis.NM = globalThis.NM || {};
   NM.building = {
     WIDTH, HEIGHT, WALL, buildWalls, centreOf, contains, shutDoors, wedgeDoor, updateDoors, decorRects, roomAt,
   };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

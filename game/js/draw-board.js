@@ -1,6 +1,4 @@
 // Board: puts one frame of the building together, from the floor up.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, tag, ellipse } = NM.paper;
 
@@ -62,4 +60,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawBoard = { drawBoard };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

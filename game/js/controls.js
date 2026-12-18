@@ -1,6 +1,4 @@
 // Controls: which keys are down now, which were pressed since the last step, and the mouse.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const down = new Set();
   const mouse = { x: 0, y: 0 };
@@ -43,4 +41,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.controls = { mouse, listen, isDown, readMovement, takeEvents };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

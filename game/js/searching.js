@@ -1,7 +1,5 @@
 // Searching: what a porter does when something is wrong.
 // Curious (go and look) -> Searching (check nearby cover) -> Calm again, or Alarm (chase).
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const REACT_SECONDS = 1.5;
   const SEARCH_SPOTS = 3;
@@ -130,4 +128,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.searching = { goAndLook, callForHelp, reactToGap, mindFromChair, leaveRound };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

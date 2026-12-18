@@ -1,6 +1,4 @@
 // Player: Odd Wren walks, creeps, pushes crates, takes things, puts things down and hides.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const WALK = 165;
   const CREEP = 82;
@@ -107,4 +105,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.player = { RADIUS, REACH, createPlayer, movePlayer, nearest, emptySpots, actionHere, useHands };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

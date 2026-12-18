@@ -1,7 +1,5 @@
 // Objects: each belonging is one silhouette plus a few paper details, centred on 0,0 in a 60 px box.
 // The same silhouettes draw the outlines that porters remember.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR } = NM.paper;
 
@@ -127,4 +125,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawObjects = { drawObject, outlineObject, fillSilhouette };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

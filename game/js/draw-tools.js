@@ -1,6 +1,4 @@
 // Tool drawing: the icon of each tool, the bird on the floor and a wedged door.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, withShadow, block, ellipse } = NM.paper;
 
@@ -79,4 +77,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawTools = { drawToolIcon, drawBirds, drawWedgedDoors };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

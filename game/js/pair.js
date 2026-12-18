@@ -1,6 +1,4 @@
 // Pair: two porters who walk together. They share one memory, and what alarms one alarms both.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const TRAIL_STEP = 9; // pixels between two points of the leader's trail
   const TRAIL_LENGTH = 8; // so the partner walks about 70 pixels behind
@@ -65,4 +63,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.pair = { followLeader, updatePairs, shareMemory };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

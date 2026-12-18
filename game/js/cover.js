@@ -1,6 +1,4 @@
 // Cover: furniture that blocks a look, what can be pushed, and bumping into things.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   // Every cover is placed by its centre. w and h are its footprint on the floor.
   const KINDS = {
@@ -82,4 +80,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.cover = { KINDS, createCover, solidCovers, curtainOver, bumpPiano, coverRect, sightBlockers, objectRect, pushCover, pushOut };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

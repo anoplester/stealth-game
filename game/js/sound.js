@@ -1,6 +1,4 @@
 // Sound: every effect and the music are made here from plain tones and noise. No sound files.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const HEARING = 620; // pixels
   let audio = null;
@@ -110,4 +108,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.sound = { wake, toggleMute, isMuted: () => muted, playAll, playMusic };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

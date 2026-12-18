@@ -1,6 +1,4 @@
 // Jobs: starts a job, moves it forward, keeps the last doorway, and grades the finished work.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const GRADES = [
     { letter: 'A', words: 'Nothing moved', fits: (g) => g.notices === 0 && g.alarms === 0 && g.timesCaught === 0 },
@@ -112,4 +110,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.jobs = { GRADES, startJob, updateGame, returnToDoorway, wantedCounts, houseTotals, gradeOf };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

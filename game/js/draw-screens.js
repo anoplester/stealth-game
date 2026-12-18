@@ -1,6 +1,4 @@
 // Screens drawing: the title, buttons, and the cards for paused, caught and finished jobs.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, text, sheet, withShadow, ellipse } = NM.paper;
   const GRADE_COLOUR = { A: COLOUR.greenDark, B: COLOUR.blue, C: '#8a5600', D: COLOUR.ink };
@@ -102,4 +100,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawScreens = { GRADE_COLOUR, buttonAt, clearButtons, button, addButton, drawTitle, drawPaused, drawCaught, drawWon };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

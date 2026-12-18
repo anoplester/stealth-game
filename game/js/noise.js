@@ -1,6 +1,4 @@
 // Noise: who hears what. Steps only wake a sleeping Dozer; loud noises bring every porter in earshot.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const REACH = { step: 150, bump: 380, bird: 430 }; // pixels
   const RING_SECONDS = 0.8;
@@ -49,4 +47,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.noise = { REACH, isAsleep, makeNoise, windUpBird, updateNoise };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

@@ -4,17 +4,17 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 
 const ROOT = join(import.meta.dirname, '..');
-const RULES = [
-  'sight', 'memory', 'porters', 'searching', 'detection', 'noise', 'pair', 'polisher', 'cover', 'building', 'paths', 'light', 'player', 'tools',
-  'house-1-plum', 'job-list', 'jobs',
-];
+// The rules are every script the page loads before the keyboard and the drawing, in the same order.
+const PAGE = readFileSync(join(ROOT, 'game/index.html'), 'utf8');
+const SCRIPTS = [...PAGE.matchAll(/<script src="(.+?)">/g)].map((m) => m[1]);
+const RULES = SCRIPTS.slice(0, SCRIPTS.indexOf('js/controls.js'));
 export const STEP = 1 / 60;
 export const STILL = { x: 0, y: 0, creep: false };
 
 export function loadGame(): any {
   const context: any = vm.createContext({ structuredClone, console, REPLAN_EVERY: 24 }); // no key drift here
   const run = (path: string) => vm.runInContext(readFileSync(join(ROOT, path), 'utf8'), context, { filename: path });
-  for (const name of RULES) run(`game/js/${name}.js`);
+  for (const path of RULES) run(`game/${path}`);
   run('tools/route_planner.js');
   run('tools/routes.js');
   return context;

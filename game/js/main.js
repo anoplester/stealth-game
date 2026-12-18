@@ -92,4 +92,4 @@
   window.addEventListener('resize', fitToWindow);
   fitToWindow();
   requestAnimationFrame(tick);
-})(globalThis.NM);
+})(globalThis.NM ??= {});

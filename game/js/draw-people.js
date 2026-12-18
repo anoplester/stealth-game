@@ -1,6 +1,4 @@
 // People: the porters' cones and footsteps, and the player (always teal).
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, withShadow, tag, ellipse } = NM.paper;
   const CONE_STRENGTH = { Calm: 0.34, Curious: 0.44, Searching: 0.5, Alarm: 0.62 };
@@ -120,4 +118,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawPeople = { drawCone, drawWren, drawSheeted, drawPlayer, drawFootsteps, drawNoises, isHeardOnly };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

@@ -1,6 +1,4 @@
 // Panel: the top bar with the main rule, and the side panel. Few words, all of them large.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, text, tag, sheet, block } = NM.paper;
   const RULE = 'They remember the room. Leave it as they saw it.';
@@ -135,4 +133,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawPanel = { STATE_COLOUR, currentNews, drawTopBar, drawPlayBar, drawSidePanel };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

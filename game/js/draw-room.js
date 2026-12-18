@@ -1,7 +1,5 @@
 // Room: floors, window light, shade, walls, vault doors and the exit. The parts that never
 // change are painted once and kept as a picture.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, withShadow, text, block } = NM.paper;
   const kept = new Map();
@@ -136,4 +134,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawRoom = { drawBuilding, drawVaultDoors, drawExit };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

@@ -1,6 +1,6 @@
 // Route planner for the test player. It only reads the game: it copies the state, lets the copy
 // run ahead to learn where porters will look, and picks key presses that stay out of sight.
-// Used by test/jobs.test.ts (without a browser) and tools/play_jobs.py (real keys in Chrome).
+// Used by test/house-*.test.ts (without a browser) and tools/play_jobs.py (real keys in Chrome).
 globalThis.PLANNER = (function () {
   const TICK = 0.2; // seconds; also one grid step at walking speed
   const STRIDE = 33;

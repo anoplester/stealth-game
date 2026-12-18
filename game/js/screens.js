@@ -1,6 +1,4 @@
 // Screens: which screen is showing, what each key or button does there, and the saved best grades.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const SAVE_KEY = 'nothing-moved-grades';
   const state = { name: 'title', game: null, showRoutes: false, backTo: 'title', selected: 0, best: readBest() };
@@ -117,4 +115,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.screens = { state, pressKey, click, update, nextJob };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

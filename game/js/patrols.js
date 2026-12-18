@@ -1,6 +1,4 @@
 // Porters: who they are, how they turn and walk, and the calm round they repeat.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const STATE = { CALM: 'Calm', CURIOUS: 'Curious', SEARCHING: 'Searching', ALARM: 'Alarm' };
   const SPEED = { Calm: 76, Curious: 92, Searching: 98, Alarm: 146 };
@@ -107,4 +105,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.porters = { STATE, KINDS, createPorters, turnTowards, takeStep, followPath, walkRound, updatePorter };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

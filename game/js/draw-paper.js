@@ -1,6 +1,4 @@
 // Paper: the colours and the cut-paper helpers every drawing uses.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const COLOUR = {
     ink: '#2b2142', paper: '#fffaf0', cream: '#f7e9cc', creamDark: '#ead6ae',
@@ -67,4 +65,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.paper = { COLOUR, FONT, withShadow, roundedRect, text, tag, ellipse, block, sheet };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

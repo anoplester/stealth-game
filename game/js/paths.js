@@ -1,6 +1,4 @@
 // Paths: how a porter walks round the furniture. A grid search, then the corners are pulled straight.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const CELL = 20;
   const BODY = 22; // half a porter's width
@@ -66,4 +64,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.paths = { findPath };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

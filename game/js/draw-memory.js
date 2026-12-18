@@ -1,6 +1,4 @@
 // Memory drawing: the outlines a porter expects, and the red gap where one of them is wrong.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, withShadow, roundedRect, text } = NM.paper;
   const GAP_SCALE = 1.5;
@@ -95,4 +93,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawMemory = { drawRemembered, drawNoticeLink, drawGap, drawThought };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

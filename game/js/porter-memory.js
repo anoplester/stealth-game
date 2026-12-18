@@ -1,6 +1,4 @@
 // Memory: each porter keeps a list of where things stood, and compares it with what they see now.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const SAME_PLACE = 30; // a thing this close to its remembered spot has not moved
   const PAPER_SHOWS = 105; // closer than this, a porter can tell a forgery is only paper
@@ -99,4 +97,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.memory = { matchQuality, isAt, learnRound, acceptNewLayout, forgiveGaps, howWrongIsIt, rememberedInView, noticeChanges };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

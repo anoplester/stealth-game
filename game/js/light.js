@@ -1,6 +1,4 @@
 // Light: window light makes the player easy to spot, cool shade makes them hard to spot.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const SPOTTING = { bright: 1.7, plain: 1, shade: 0.5 };
 
@@ -19,4 +17,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.light = { SPOTTING, lightAt, isInPatch };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

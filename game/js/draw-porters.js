@@ -1,6 +1,4 @@
 // Porters drawn from above: always coral, with a different outline for each kind.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, withShadow, tag, text, ellipse, block } = NM.paper;
   const SKIN = '#ffd9bd';
@@ -227,4 +225,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawPorters = { drawPorterBody, drawPorterKind, drawPorter, drawEarshot, drawPartnerLink };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

@@ -1,6 +1,4 @@
 // Decor: the furniture that makes the rooms look lived in. It is solid but never blocks a look.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, withShadow, block, ellipse } = NM.paper;
   const BOOKS = [COLOUR.blue, COLOUR.mustard, COLOUR.green, '#8e4fa8', COLOUR.blueDark, COLOUR.wood];
@@ -117,4 +115,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawDecor = { drawDecor };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

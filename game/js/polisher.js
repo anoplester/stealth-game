@@ -1,7 +1,5 @@
 // Polisher: carries belongings to new places on the round, so what the others remember goes out of date.
 // In the job data a stop can say `lifts: 'vase'`, and a later stop `puts: {x, y}`.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const ARM = 110; // how close a belonging must stand to the stop
   const NOWHERE = -900; // a belonging in the polisher's hands stands in no room
@@ -42,4 +40,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.polisher = { doChore, leftThisGap, setDownEverything };
-})(globalThis.NM);
+})(globalThis.NM ??= {});

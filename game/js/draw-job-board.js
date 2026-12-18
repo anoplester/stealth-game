@@ -1,6 +1,4 @@
 // Job board: every job at once as a small plan, one column for each house.
-globalThis.NM = globalThis.NM || {};
-
 (function (NM) {
   const { COLOUR, text, sheet, withShadow, ellipse, block } = NM.paper;
   const TOP = 84;
@@ -81,4 +79,4 @@ globalThis.NM = globalThis.NM || {};
   }
 
   NM.drawJobBoard = { drawJobBoard };
-})(globalThis.NM);
+})(globalThis.NM ??= {});
