@@ -4,14 +4,28 @@
   const RULE = 'They remember the room. Leave it as they saw it.';
   const STATE_COLOUR = { Calm: COLOUR.greenDark, Curious: '#8a5600', Searching: COLOUR.ink, Alarm: COLOUR.missing };
 
-  function drawTopBar(ctx, width, height, title, words, size = 40) {
+  // Huge counts with their words, spread evenly over a dark bar: [[12, 'jobs'], …].
+  function drawTotals(ctx, width, height, totals, numeral, words) {
     block(ctx, 0, 0, width, height, COLOUR.ink);
-    text(ctx, title, 22, height / 2 + 1, 33, COLOUR.exit);
-    text(ctx, words, width - 22, height / 2 + 1, size, COLOUR.paper, 'right');
+    const measure = (value, size, weight) => {
+      ctx.font = `${weight} ${size}px ${NM.paper.FONT}`;
+      return ctx.measureText(String(value)).width;
+    };
+    const sizes = totals.map(([count, word]) => [measure(count, numeral, '900'), measure(word, words, '700')]);
+    const gap = 12;
+    const space = (width - sizes.reduce((sum, [a, b]) => sum + a + gap + b, 0)) / (totals.length + 1);
+    let x = space;
+    totals.forEach(([count, word], i) => {
+      text(ctx, String(count), x, height / 2 + 4, numeral, COLOUR.exit, 'left', '900');
+      text(ctx, word, x + sizes[i][0] + gap, height / 2 + 4 + (numeral - words) * 0.3, words, COLOUR.paper);
+      x += sizes[i][0] + gap + sizes[i][1] + space;
+    });
   }
 
   function drawPlayBar(ctx, width, height, game) {
-    drawTopBar(ctx, width, height, 'NOTHING MOVED', RULE, 33);
+    block(ctx, 0, 0, width, height, COLOUR.ink);
+    text(ctx, 'NOTHING MOVED', 22, height / 2 + 1, 33, COLOUR.exit);
+    text(ctx, RULE, width - 22, height / 2 + 1, 33, COLOUR.paper, 'right');
     NM.paper.tag(ctx, `${game.job.number} of ${NM.jobList.length}`, 382, height / 2, 30, COLOUR.exit, COLOUR.ink);
   }
 
@@ -65,7 +79,7 @@
     rows.forEach((row, i) => {
       const middle = y + 4 + each / 2 + i * each + (rows.length < 3 ? 14 : 0);
       NM.drawPorters.drawPorterKind(ctx, row.kind, x + 28, middle, 0, each > 45 ? 0.5 : 0.4);
-      text(ctx, row.name, x + 60, middle, size, COLOUR.ink);
+      text(ctx, row.name, x + 60, middle, row.name.includes('+') ? 25 : size, COLOUR.ink);
       tag(ctx, row.word, x + w - 72, middle, each > 45 ? 23 : 21, STATE_COLOUR[row.state], COLOUR.paper);
     });
   }
@@ -132,5 +146,5 @@
     drawLegend(ctx, x, top, w);
   }
 
-  NM.drawPanel = { STATE_COLOUR, currentNews, drawTopBar, drawPlayBar, drawSidePanel };
+  NM.drawPanel = { STATE_COLOUR, currentNews, drawTotals, drawPlayBar, drawSidePanel };
 })(globalThis.NM ??= {});

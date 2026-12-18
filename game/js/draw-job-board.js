@@ -1,7 +1,7 @@
 // Job board: every job at once as a small plan, one column for each house.
 (function (NM) {
   const { COLOUR, text, sheet, withShadow, ellipse, block } = NM.paper;
-  const TOP = 84;
+  const TOP = 118;
   const HEADER = 46;
   const FOOT = 66;
   const EDGE = 8;
@@ -53,8 +53,7 @@
     ctx.fillStyle = COLOUR.creamDark;
     ctx.fillRect(0, 0, view.w, view.h);
     const { jobs, houses, rooms, porters } = NM.jobs.houseTotals();
-    block(ctx, 0, 0, view.w, TOP, COLOUR.ink);
-    text(ctx, `${jobs} jobs   ${houses} houses   ${rooms} rooms   ${porters} porters`, view.w / 2, TOP / 2 + 2, 52, COLOUR.paper, 'center');
+    NM.drawPanel.drawTotals(ctx, view.w, TOP, [[jobs, 'jobs'], [houses, 'houses'], [rooms, 'rooms'], [porters, 'porters']], 104, 60);
 
     const column = (view.w - EDGE) / houses;
     const most = Math.max(...NM.houses.map((house) => house.jobs.length));

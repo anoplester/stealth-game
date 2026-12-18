@@ -21,7 +21,7 @@
       const x = left + i * each;
       sheet(ctx, x, top, each - EDGE, height, colour);
       draw(kind, x + (each - EDGE) / 2, top + (height - 40) / 2 + 4);
-      text(ctx, name, x + (each - EDGE) / 2, top + height - 24, 33, COLOUR.ink, 'center');
+      text(ctx, name, x + (each - EDGE) / 2, top + height - 25, 38, COLOUR.ink, 'center');
     });
   }
 
@@ -33,9 +33,9 @@
     const { KINDS: porters, STATE } = NM.porters;
     const { KINDS: covers } = NM.cover;
     const { KINDS: tools } = NM.tools;
-    const counts = [[porters, 'porter kinds'], [covers, 'covers'], [tools, 'tools'], [STATE, 'alert states']]
-      .map(([list, word]) => `${Object.keys(list).length} ${word}`).join('   ');
-    NM.drawPanel.drawTopBar(ctx, view.w, 84, 'CODEX', counts, 44);
+    const counts = [[porters, 'porter kinds'], [covers, 'covers'], [tools, 'tools'], [STATE, 'moods']]
+      .map(([list, word]) => [Object.keys(list).length, word]);
+    NM.drawPanel.drawTotals(ctx, view.w, 84, counts, 84, 50);
 
     const width = view.w - EDGE;
     row(ctx, named(porters), EDGE, 94, width, 224, COLOUR.paper, (kind, x, y) => {
@@ -46,10 +46,10 @@
     row(ctx, named(covers), EDGE, 328, width, 176, COLOUR.paper, (kind, x, y) => {
       const { w, h } = covers[kind];
       const drop = kind === 'screen' ? 20 : kind === 'curtain' ? 8 : 0;
-      NM.drawCover.drawCover(ctx, { kind, x, y: y + drop }, Math.min(160 / w, (kind === 'curtain' ? 84 : 104) / h, 1.4));
+      NM.drawCover.drawCover(ctx, { kind, x, y: y + drop }, Math.min(160 / w, (kind === 'curtain' ? 72 : 100) / h, 1.4));
     });
     row(ctx, named(tools), EDGE, 514, width, 160, '#ffedaa', (kind, x, y) => {
-      NM.drawTools.drawToolIcon(ctx, kind, x, y + (kind === 'bird' ? 6 : 0), kind === 'sheet' || kind === 'forgery' ? 1.55 : 1.75);
+      NM.drawTools.drawToolIcon(ctx, kind, x, y + (kind === 'bird' ? 6 : 0), kind === 'sheet' || kind === 'forgery' ? 1.45 : kind === 'shoes' ? 1.4 : 1.7);
     });
     Object.values(STATE).forEach((state, i) => {
       const each = width / Object.keys(STATE).length;
