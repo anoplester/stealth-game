@@ -13,31 +13,20 @@ from driver import ROOT, Game
 LIMIT = 256 * 1024
 SHOTS = ROOT / "screenshots"
 
-# Hide behind the crate until a rehearsal on a copy of the game says that Grubb will be the one
-# to notice. Then take the clock for real, put nothing in its place, and get back behind the crate.
+# In Lights Out: take the vase that Wick has lit, leave nothing in its place, and stand in the shadow
+# the crate throws. Wick comes back with his lantern and sees that the vase is gone.
 COVER = """function* (NM, current) {
-    const crate = { x: 752, y: 470 }, near = { x: 700, y: 512 };
-    const dash = function* (now) {
-        yield* PLANNER.stroll(now, [{ x: 606, y: 500 }, { x: 600, y: 370 }]);
-        yield { hold: [], press: 'e' };
-        yield* PLANNER.stroll(now, [{ x: 606, y: 500 }, near, crate]);
-        for (let i = 0; i < 30 && !now().porters.some(p => p.noticed); i++) yield { hold: [] };
-        yield { hold: [] };
-        yield { hold: [] };
-    };
-    yield* PLANNER.goTo(NM, current, near, 40);
-    yield* PLANNER.stroll(current, [near]);
-    const why = {};
-    for (let i = 0; ; i++) {
-        if (i > 1500) throw new Error('no good moment ' + JSON.stringify(why));
-        const { game } = PLANNER.rehearse(NM, current(), dash);
-        const [grubb, mabel, tilda] = game.porters;
-        if (grubb.noticed && mabel.state === 'Calm' && tilda.state === 'Calm' && !game.porters.some(p => p.seesPlayer)) break;
-        const key = `grubb ${!!grubb.noticed} mabel ${mabel.state} tilda ${tilda.state} seen by ${game.porters.map(p => p.seesPlayer)}`;
-        why[key] = (why[key] || 0) + 1;
-        yield { hold: [] };
-    }
-    yield* dash(current);
+    const shadow = { x: 866, y: 262 };
+    const wick = () => current().porters[0];
+    yield* PLANNER.waitUntil(current, () => wick().x < 420, 'Wick to go to the nursery', 200);
+    yield* PLANNER.goTo(NM, current, { x: 930, y: 110 }, 62, 1);
+    yield { hold: [], press: 'e' };
+    yield* PLANNER.stroll(current, [{ x: 930, y: 262 }]);
+    for (let i = 0; i < 12 && current().player.x > shadow.x; i++) yield { hold: ['shift', 'a'] };
+    yield* PLANNER.waitUntil(current, () => wick().noticed, 'Wick to miss the vase', 200);
+    yield { hold: [] };
+    yield { hold: [] };
+    yield { hold: [] };
 }"""
 
 # In the Last Sale: show yourself to Tarrow so the exit shuts, run back to the Sale floor, take the
@@ -96,7 +85,7 @@ def attempt(job, script):
                 continue
             print(game.look())
             assert not game.problems, game.problems
-            save(game, {"clock-room": "1-cover", "last-sale": "4-alarm"}[job])
+            save(game, {"lights-out": "1-cover", "last-sale": "4-alarm"}[job])
             return
     raise SystemExit(f"no picture from {job}")
 
@@ -116,7 +105,7 @@ def take_lists():
         assert not game.problems, game.problems
 
 
-TAKE = {"cover": lambda: attempt("clock-room", COVER), "alarm": lambda: attempt("last-sale", ALARM), "lists": take_lists}
+TAKE = {"cover": lambda: attempt("lights-out", COVER), "alarm": lambda: attempt("last-sale", ALARM), "lists": take_lists}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or TAKE:
