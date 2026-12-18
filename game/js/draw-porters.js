@@ -121,14 +121,9 @@
       ctx.fillStyle = colour;
       ctx.strokeStyle = colour;
       ctx.lineWidth = width;
-      ctx.beginPath();
-      ctx.moveTo(6, -16);
-      ctx.quadraticCurveTo(-18, -22, -14, 10);
-      ctx.lineTo(-22, 46);
-      ctx.lineTo(6, 16);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
+      const cap = new Path2D('M6 -16 Q-18 -22 -14 10 L-22 46 L6 16 Z');
+      ctx.fill(cap);
+      ctx.stroke(cap);
     }
     ellipse(ctx, -22, 47, 10, 10, COLOUR.paper);
     ellipse(ctx, -22, 47, 7, 7, PEAK);

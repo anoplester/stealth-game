@@ -28,7 +28,7 @@
       fov: kind.fov, range: kind.range, ...data,
       x: start.x - Math.cos(start.look) * behind, y: start.y - Math.sin(start.look) * behind, facing: start.look, state: STATE.CALM, stopIndex: 0, wait: 0, path: [],
       memory: [], noticed: null, suspicion: 0, peak: 0, react: 0, target: null, searchSpots: [],
-      seesPlayer: false, lastSeen: null, walked: 0, onlyAToy: false, holding: null, trail: [], wasCalm: true, blockedFor: 0,
+      seesPlayer: false, lastSeen: null, walked: 0, onlyAToy: false, waryFor: 0, holding: null, trail: [], wasCalm: true, blockedFor: 0,
     };
   }
 

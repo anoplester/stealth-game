@@ -36,14 +36,14 @@ porter who looks there sees a gap and comes to find out why. So:
 | 9 | Harbour House | The Music Room | 4 | 4 | Squeeze between two sleepers and loud pianos in felt shoes |
 | 10 | Marigold House | The Twins | 4 | 3 | Two porters, one memory, and the second looks behind |
 | 11 | Marigold House | The Spring Clean | 5 | 3 | The globe is always watched, until Dab moves it |
-| 12 | Marigold House | The Last Sale | 5 | 4 | Sleeper, twins and an exit keeper at once, and no spare chest |
+| 12 | Marigold House | The Last Sale | 5 | 4 | Four things to carry home; the chest and the teapot beside the exit keeper have no spare, so forge both |
 
 - **Porters (6 kinds):** Walker, Sitter, Counter, Dozer, Pair, Polisher.
 - **Cover (6 kinds):** crate, wardrobe, folding screen, plant, piano, curtain.
 - **Tools (5):** dust sheet, forgery, wind-up bird, felt shoes, door wedge.
 
 Window light makes you quicker to spot and shade slower. Being seen shuts the exit for a while; hide
-and they give up. Being caught sends you back to the last doorway and costs you the grade, not the job.
+and they give up. A porter who keeps the exit also shuts it while they are wary. Being caught sends you back to the last doorway and costs you the grade, not the job.
 
 ![The job board: every job, with the grade earned in it](screenshots/2-jobs.jpg)
 

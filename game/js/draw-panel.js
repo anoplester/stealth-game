@@ -41,6 +41,8 @@
       const { kind } = keeper.memory.find((m) => m.missing);
       return { heading: 'EXIT SHUT', lines: [`${keeper.name} misses`, `the ${kind}. Put`, 'one back.'], colour: COLOUR.missing };
     }
+    const wary = NM.detection.waryKeeper(game);
+    if (wary) return { heading: 'EXIT SHUT', lines: [`${wary.name} is wary.`, 'Hide and wait.'], colour: COLOUR.missing };
     if (noticing) {
       const { type, kind } = noticing.noticed;
       return { heading: `${noticing.name} noticed`, lines: [`${kind} ${type === 'cover' ? 'moved!' : 'gone!'}`, 'Stay hidden.'], colour: COLOUR.missing };
@@ -89,13 +91,13 @@
     sheet(ctx, x, y, w, 118, COLOUR.paper);
     text(ctx, `Carrying ${carried} of ${total}`, x + 16, y + 27, 32, COLOUR.ink);
     game.objects.filter((o) => o.wanted).forEach((object, i) => {
-      const at = x + 52 + i * 90;
+      const at = x + (total > 3 ? 42 + i * 64 : 52 + i * 90);
       ctx.save();
       ctx.globalAlpha = object.carried ? 1 : 0.4;
       NM.drawObjects.drawObject(ctx, object.kind, at, y + 80, 0.85);
       ctx.restore();
       if (!object.carried) return;
-      NM.paper.line(ctx, COLOUR.greenDark, 8, at + 14, y + 92, at + 24, y + 102, at + 40, y + 78);
+      NM.paper.line(ctx, COLOUR.greenDark, 8, at + 4, y + 92, at + 14, y + 102, at + 30, y + 78);
     });
   }
 

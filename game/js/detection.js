@@ -1,5 +1,6 @@
 // Detection: how quickly porters spot the player, near misses, the house alarm and the shut exit.
 (function (NM) {
+  const WARY_SECONDS = 4;
   const CURIOUS_AT = 0.4;
   const CATCH_DISTANCE = 46;
   const HOUSE_STEPS = 4; // this many steps shut the exit
@@ -40,8 +41,11 @@
     return game.porters.find((p) => p.keepsExit && p.memory.some((m) => m.missing)) || null;
   }
 
+  // A keeper who suspected something keeps the exit shut until they have had time to look round.
+  const waryKeeper = (game) => game.porters.find((p) => p.keepsExit && p.waryFor > 0);
+
   function isExitShut(game) {
-    return game.shutFor > 0 || keeperWithGap(game) !== null;
+    return game.shutFor > 0 || Boolean(keeperWithGap(game) || waryKeeper(game));
   }
 
   function soundTheAlarm(porter, game) {
@@ -59,6 +63,7 @@
   function watchForPlayer(porter, game, dt) {
     const { STATE } = NM.porters;
     porter.seesPlayer = canSeePlayer(porter, game);
+    porter.waryFor = porter.state === STATE.CALM ? porter.waryFor - dt : WARY_SECONDS;
     if (porter.seesPlayer) {
       porter.suspicion = Math.min(1, porter.suspicion + spottingSpeed(porter, game) * dt);
       if (porter.state !== STATE.ALARM) porter.peak = Math.max(porter.peak, porter.suspicion);
@@ -98,5 +103,5 @@
     }
   }
 
-  NM.detection = { HOUSE_STEPS, canSeePlayer, raiseHouseAlarm, keeperWithGap, isExitShut, updateDetection };
+  NM.detection = { HOUSE_STEPS, canSeePlayer, raiseHouseAlarm, keeperWithGap, waryKeeper, isExitShut, updateDetection };
 })(globalThis.NM ??= {});

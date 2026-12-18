@@ -81,8 +81,8 @@
   };
 
   const lastSale = {
-    id: 'last-sale', name: 'The Last Sale', challenge: 'Forge the chest',
-    hint: ['Sleeper, twins,', 'keeper. No spare', 'chest: forge it.'],
+    id: 'last-sale', name: 'The Last Sale', challenge: 'Forge two things',
+    hint: ['No spare chest or', 'teapot. Leave a', 'forgery for each.'],
     start: { x: 96, y: 752 }, exit: { from: 640, to: 766 },
     rooms: [
       room('Coat room', 28, 28, 302, 412), room('Sale floor', 350, 28, 420, 412), room('Strong room', 790, 28, 302, 412),
@@ -93,19 +93,20 @@
       wallAcross(450, 28, 1092, [110, 230], [520, 650], [940, 1060]),
       wallDown(780, 28, 440, [150, 270]),
     ],
-    bright: [patch(420, 28, 110, 170, 50), patch(560, 460, 110, 160, 60), patch(940, 28, 90, 160, -30)],
+    bright: [patch(420, 28, 110, 170, 50), patch(750, 460, 120, 160, 0), patch(940, 28, 90, 160, -30)],
     shade: [patch(28, 460, 302, 332), patch(350, 640, 260, 152), patch(28, 28, 302, 130)],
     covers: [
-      curtain(96, 752), wardrobe(130, 62), curtain(640, 66), crate(690, 560), piano(560, 330), crate(930, 340), screen(450, 680), plant(300, 500),
-      crate(860, 600),
+      curtain(96, 752), wardrobe(130, 62), curtain(640, 66), crate(690, 590), piano(560, 330), crate(930, 340), curtain(490, 758), screen(450, 660), plant(300, 500),
+      crate(860, 635),
     ],
     objects: [
-      chest(1030, 110, 'wanted'), clock(900, 500, 'wanted'), globe(470, 420, 'wanted'),
-      clock(70, 560, 'spare'), globe(70, 300, 'spare'), vase(850, 400), lamp(280, 340), teapot(620, 750), chair(830, 310),
+      chest(1030, 110, 'wanted'), clock(900, 492, 'wanted'), globe(470, 420, 'wanted'),
+      clock(70, 560, 'spare'), globe(70, 300, 'spare'), vase(850, 400), lamp(280, 340), teapot(610, 750, 'wanted'), chair(830, 310),
     ],
     decor: [
       rug(560, 220, 360, 240), rug(940, 230, 180, 240), rug(720, 640, 560, 160), bars(930, 42, 220, 26),
       statue(390, 70, 56, 56), statue(720, 400, 56, 56), harp(1050, 500, 64, 60), shelf(220, 777, 150, 28), sofa(60, 190, 56, 110),
+      table(752, 662, 116, 40),
     ],
     tools: [tool('sheet'), tool('bird', 2), tool('forgery', 2)],
     porters: [
@@ -114,7 +115,7 @@
         stop(180, 230, 1.4, 2.5),
       ] }),
       pair('Jot', { follows: 'pip' }),
-      sitter('Tarrow', { keepsExit: true, range: 430, stops: [stop(760, 736, -1.1, 4.5), stop(760, 736, -2.6, 4.5)] }),
+      sitter('Tarrow', { keepsExit: true, range: 430, stops: [stop(760, 736, -0.75, 1.9), stop(760, 736, -2.9, 5)] }),
       dozer('Drowse', { stops: [stop(420, 530, 0.4, 60)] }),
     ],
   };

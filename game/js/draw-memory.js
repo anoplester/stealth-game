@@ -39,17 +39,10 @@
       ctx.strokeStyle = colour;
       ctx.fillStyle = colour;
       ctx.lineWidth = 8 + extra;
-      ctx.beginPath();
-      ctx.moveTo(34, 0);
-      ctx.lineTo(length - 16, 0);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(length, 0);
-      ctx.lineTo(length - 26, -17);
-      ctx.lineTo(length - 26, 17);
-      ctx.closePath();
-      ctx.fill();
-      if (extra) ctx.stroke();
+      ctx.stroke(new Path2D(`M34 0 H${length - 16}`));
+      const head = new Path2D(`M${length} 0 l-26 -17 v34 Z`);
+      ctx.fill(head);
+      if (extra) ctx.stroke(head);
     }
     ctx.restore();
   }

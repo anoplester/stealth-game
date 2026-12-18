@@ -25,19 +25,13 @@
       const left = -w / 2 + i * panel;
       const near = i % 2 === 0 ? [0, -14] : [-14, 0]; // which edge stands nearer
       const shape = (inset) => {
-        ctx.beginPath();
-        ctx.moveTo(left + inset, foot + near[0] - inset);
-        ctx.lineTo(left + inset, foot + near[0] - tall + inset);
-        ctx.lineTo(left + panel - inset, foot + near[1] - tall + inset);
-        ctx.lineTo(left + panel - inset, foot + near[1] - inset);
-        ctx.closePath();
+        const [x, y, high] = [left + inset, foot - inset, tall - inset * 2];
+        return new Path2D(`M${x} ${y + near[0]} v${-high} L${left + panel - inset} ${y + near[1] - high} v${high} Z`);
       };
       ctx.fillStyle = COLOUR.woodDark;
-      shape(0);
-      ctx.fill();
+      ctx.fill(shape(0));
       ctx.fillStyle = i % 2 ? '#f1dfae' : COLOUR.paper;
-      shape(6);
-      ctx.fill();
+      ctx.fill(shape(6));
       line(ctx, COLOUR.woodDark, 4, left + 4, foot + near[0] - 30, left + panel - 4, foot + near[1] - 30);
       const middle = foot + (near[0] + near[1]) / 2 - 58;
       ellipse(ctx, left + panel / 2, middle, 10, 10, i % 2 ? COLOUR.blue : COLOUR.green);

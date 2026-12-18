@@ -49,7 +49,7 @@ ALARM = """function* (NM, current) {
     yield* PLANNER.goTo(NM, current, { x: 640, y: 66 }, 30); // the curtain
     yield* PLANNER.waitUntil(current, g => g.porters[0].x < 400 && Math.cos(g.porters[0].facing) < 0, 'the twins to go west', 400);
     yield* PLANNER.goTo(NM, current, { x: 590, y: 410 }, 60, 1);
-    for (let i = 0; i < 100 && !current().shutFor; i++) yield { hold: current().player.y < 520 ? ['s'] : [] };
+    for (let i = 0; i < 100 && !current().shutFor; i++) yield { hold: current().player.y < 640 ? ['s'] : [] };
     yield* PLANNER.stroll(current, [{ x: 585, y: 405 }, { x: 515, y: 395 }]);
     yield { hold: [], press: 'e' };
     yield { hold: [], press: '1' };

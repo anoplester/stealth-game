@@ -167,6 +167,14 @@ globalThis.ROUTES = (function () {
     yield* h.swap('globe', 2);
     yield* h.forge('chest');
     yield* h.swap('clock', 2);
+    yield* h.go(670, 505, 40); // behind the crate
+    yield* h.go(490, 752, 24); // in the curtain beside the teapot
+    const looksAway = () => Math.cos(h.porter('tarrow').facing) > 0;
+    yield* waitUntil(current, () => !looksAway(), 'Tarrow to look at the teapot');
+    yield* waitUntil(current, looksAway, 'Tarrow to look away');
+    yield* h.forge('teapot');
+    yield* h.go(490, 752, 24);
+    yield* h.go(670, 505, 40);
     yield* h.leave();
   }
 
