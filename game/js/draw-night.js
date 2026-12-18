@@ -73,9 +73,14 @@
       const age = Math.min(1, (game.time - (entry.since ?? -9)) / POP_SECONDS);
       const grow = 1 + (1 - age) * 0.7;
       const taken = entry.type === 'object' && !game.objects.some((o) => !o.carried && NM.memory.isAt(o, entry));
-      outline(ctx, entry, grow, COLOUR.ink, 9, []);
-      outline(ctx, entry, grow, taken ? '#ff8d7a' : WAS_HERE, 4.5, [10, 6]);
+      drawOutline(ctx, entry, grow, taken ? '#ff8d7a' : WAS_HERE);
     }
+  }
+
+  // Bright dashes on ink, so it shows on the dark floor and in the light.
+  function drawOutline(ctx, entry, grow = 1, colour = WAS_HERE) {
+    outline(ctx, entry, grow, COLOUR.ink, 9, []);
+    outline(ctx, entry, grow, colour, 4.5, [10, 6]);
   }
 
   function outline(ctx, entry, grow, colour, width, dash) {
@@ -87,5 +92,5 @@
     NM.drawMemory.outlineBox(ctx, entry.x, entry.y, (w + 18) * grow, (h + 18) * grow, colour, width, dash);
   }
 
-  NM.drawNight = { WAS_HERE, paintDarkness, paintMoonlight, paintWindows, drawBeam, drawLantern, drawWasHere };
+  NM.drawNight = { WAS_HERE, paintDarkness, paintMoonlight, paintWindows, drawBeam, drawLantern, drawOutline, drawWasHere };
 })(globalThis.NM ??= {});
