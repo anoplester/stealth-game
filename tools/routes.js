@@ -41,6 +41,11 @@ globalThis.ROUTES = (function () {
       yield { hold: [], press: 'e' };
       if (!current().objects.some((o) => !o.carried && NM.memory.isAt(o, spotOf(id)))) throw new Error(`${id} was not replaced`);
     }
+    // Chooses a tool by its kind and uses it here.
+    function* use(kind) {
+      yield { hold: [], press: String(current().tools.findIndex((t) => t.kind === kind) + 1) };
+      yield { hold: [], press: ' ' };
+    }
     const leave = function* () {
       const { from, to } = current().job.exit;
       const middle = (from + to) / 2;
@@ -48,7 +53,7 @@ globalThis.ROUTES = (function () {
       yield* waitUntil(current, (g) => !NM.detection.isExitShut(g), 'the exit to open');
       yield* holdUntil(current, ['d'], (g) => g.won, 'walking out', 20);
     };
-    return { press, object, porter, spotOf, take, swap, forge, beObject, outOfSheet, leave, go: (x, y, r) => goTo(NM, current, { x, y }, r) };
+    return { press, object, porter, spotOf, take, swap, forge, use, beObject, outOfSheet, leave, go: (x, y, r) => goTo(NM, current, { x, y }, r) };
   }
 
   function* frontParlour(NM, current) {
@@ -96,6 +101,43 @@ globalThis.ROUTES = (function () {
     yield* h.leave();
   }
 
+  function* nightShift(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-globe');
+    yield* h.take('spare-teapot');
+    yield* h.take('clock');
+    yield* h.swap('teapot');
+    yield* h.swap('globe');
+    yield* h.leave();
+  }
+
+  function* signalRoom(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-teapot');
+    yield* h.take('spare-vase');
+    yield* h.take('spare-gramophone');
+    yield* h.swap('teapot');
+    yield* h.go(600, 420, 22); // in the curtain
+    yield* waitUntil(current, () => h.porter('merle').x < 300 && h.porter('merle').x > 180, 'Merle to leave the deck');
+    yield* waitUntil(current, () => h.porter('merle').x < 180, 'Merle to reach the rope store');
+    yield* h.go(460, 330, 30);
+    yield* h.use('bird');
+    yield* h.swap('gramophone', 2);
+    yield* h.swap('vase');
+    yield* h.leave();
+  }
+
+  function* musicRoom(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-lamp');
+    yield* h.go(230, 390, 40);
+    yield* h.use('shoes');
+    yield* h.take('gramophone', 2);
+    yield* h.take('chest', 2);
+    yield* h.swap('lamp');
+    yield* h.leave();
+  }
+
   function* countingHouse(NM, current) {
     const h = helper(NM, current);
     yield* h.forge('lamp');
@@ -128,5 +170,6 @@ globalThis.ROUTES = (function () {
   return {
     'front-parlour': frontParlour, 'clock-room': clockRoom, 'long-hall': longHall,
     'palm-court': palmCourt, 'counting-house': countingHouse, ballroom,
+    'night-shift': nightShift, 'signal-room': signalRoom, 'music-room': musicRoom,
   };
 })();

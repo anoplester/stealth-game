@@ -87,6 +87,23 @@
         ellipse(ctx, w / 2, h / 2, (w / 2) * size, (h / 2) * size, colour);
       }
     },
+    boat(ctx, w, h) {
+      const hull = (inset, colour) => {
+        ctx.fillStyle = colour;
+        ctx.fill(new Path2D(`M${inset} ${h / 2} Q${w * 0.2} ${inset - 4} ${w * 0.6} ${inset} L${w - inset} ${inset} L${w - inset} ${h - inset} L${w * 0.6} ${h - inset} Q${w * 0.2} ${h - inset + 4} ${inset} ${h / 2} Z`));
+      };
+      hull(0, COLOUR.paper);
+      hull(5, '#d8452f');
+      hull(12, COLOUR.wood);
+      for (const at of [0.42, 0.64, 0.84]) block(ctx, w * at, 8, 14, h - 16, COLOUR.woodDark, 2);
+    },
+    bunk(ctx, w, h) {
+      block(ctx, 0, 0, w, h, COLOUR.woodDark, 6);
+      block(ctx, 6, 6, w - 12, h - 12, COLOUR.paper, 5);
+      block(ctx, 14, 12, w - 28, 24, '#cfd9ee', 6);
+      block(ctx, 6, 46, w - 12, h - 52, COLOUR.blue, 5);
+      block(ctx, 6, 46, w - 12, 12, COLOUR.paper);
+    },
     harp(ctx, w, h) {
       ctx.strokeStyle = COLOUR.paper;
       ctx.lineWidth = 2;

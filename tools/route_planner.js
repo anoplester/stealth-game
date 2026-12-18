@@ -42,7 +42,7 @@ globalThis.PLANNER = (function () {
     const start = game.player;
     const grow = (r, by) => ({ x: r.x - by, y: r.y - by, w: r.w + by * 2, h: r.h + by * 2 });
     const solid = game.walls.filter((w) => !w.door)
-      .concat(NM.cover.solidCovers(game).map(NM.cover.coverRect), NM.building.decorRects(game),
+      .concat(NM.cover.solidCovers(game).map((c) => grow(NM.cover.coverRect(c), c.kind === 'piano' ? 9 : 0)), NM.building.decorRects(game),
         game.objects.filter((o) => !o.carried).map(NM.cover.objectRect))
       .map((r) => grow(r, NM.player.RADIUS + 1));
     const curtains = game.covers.filter((c) => c.soft).map(NM.cover.coverRect);
@@ -79,9 +79,18 @@ globalThis.PLANNER = (function () {
   }
 
   // Returns a list of key lists, one per tick, that reaches the goal; null when there is no way.
+  // It first tries with no risk at all. Only when that fails and staying is not safe either does it take one.
   function plan(NM, game, goal, reach, linger = LINGER) {
     const frames = forecast(NM, game);
     const chart = makeChart(NM, game, frames);
+    const safeHere = chart.inCurtain(0, 0) || Array.from({ length: 8 }, (_, k) => chart.seenCost(0, 0, k + 1)).every((cost) => cost === 0);
+    const steps = search(chart, frames, goal, reach, linger, SEEN_COST);
+    if (steps) return steps;
+    if (safeHere) return Object.assign([], { risky: true, safeHere });
+    return search(chart, frames, goal, reach, linger, Infinity);
+  }
+
+  function search(chart, frames, goal, reach, linger, mostCost) {
     const mayCreep = frames[0].sleepers.length > 0;
     const layers = Array.from({ length: LOOK_AHEAD + 3 }, () => new Map());
     layers[0].set(0, { cx: 0, cy: 0, cost: 0, from: null, keys: [], ticks: 0 });
@@ -96,6 +105,7 @@ globalThis.PLANNER = (function () {
       const hidden = !moves && chart.inCurtain(cx, cy);
       let cost = node.cost + ticks + (moves ? 0.01 : 0) + (hidden ? 0 : chart.seenCost(cx, cy, arrive));
       if (moves && ticks === 1) cost += chart.noiseCost(cx, cy, arrive);
+      if (cost >= mostCost) return;
       const key = cx * 1000 + cy;
       if (layers[arrive].has(key) && layers[arrive].get(key).cost <= cost) return;
       const reached = { cx, cy, cost, from: node, keys: ticks === 2 ? ['shift', ...keys] : keys, ticks };
@@ -104,7 +114,7 @@ globalThis.PLANNER = (function () {
       if (Math.hypot(p.x - goal.x, p.y - goal.y) >= reach) return;
       let total = cost;
       for (let k = 1; k <= linger && arrive + k <= LOOK_AHEAD; k++) total += chart.inCurtain(cx, cy) ? 0 : chart.seenCost(cx, cy, arrive + k);
-      if (!best || total < best.total) best = { ...reached, total };
+      if (total < mostCost && (!best || total < best.total)) best = { ...reached, total };
     }
 
     for (let tick = 0; tick < LOOK_AHEAD; tick++) {
@@ -120,20 +130,20 @@ globalThis.PLANNER = (function () {
     const steps = [];
     for (let node = best; node.from; node = node.from) for (let i = 0; i < node.ticks; i++) steps.unshift(node.keys);
     steps.risky = best.cost >= SEEN_COST;
-    steps.safeHere = chart.inCurtain(0, 0) || Array.from({ length: 8 }, (_, k) => chart.seenCost(0, 0, k + 1)).every((cost) => cost === 0);
     return steps;
   }
 
   // Walks to a place, planning again every few steps because key timing drifts a little.
   function* goTo(NM, current, goal, reach = 40, linger = LINGER, limit = 900) {
     let nudges = 0;
+    let waits = 0;
     for (let used = 0; used < limit;) {
       const game = current();
       if (game.caughtBy) throw new Error(`caught by ${game.caughtBy} on the way to ${goal.x},${goal.y}`);
       if (game.won || Math.hypot(game.player.x - goal.x, game.player.y - goal.y) < reach) return;
       let steps = plan(NM, game, goal, reach, linger);
       // The grid may just miss the only free spot. A small side step shifts it.
-      if (!steps) steps = [['shift', ['a', 'w', 'd', 's'][nudges++ % 4]]];
+      if (!steps || (steps.safeHere && ++waits % 8 === 0)) steps = [['shift', ['a', 'w', 'd', 's'][nudges++ % 4]]];
       if (steps.risky && globalThis.ON_RISK) globalThis.ON_RISK(game, goal);
       if (steps.risky && steps.safeHere) steps = [[], [], [], [], []]; // no safe way yet: wait a second
       for (const keys of steps.slice(0, globalThis.REPLAN_EVERY || 6)) {
