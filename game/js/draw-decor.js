@@ -48,11 +48,21 @@
       block(ctx, w * 0.45, 0, w * 0.55, h * 0.56, '#cf9a62', 2);
       block(ctx, w * 0.68, 0, 7, h * 0.56, COLOUR.paper);
     },
-    piano(ctx, w, h) {
-      block(ctx, 0, 0, w, h, COLOUR.ink, 8);
-      block(ctx, 5, 5, w * 0.5, h - 10, '#463764', 5);
-      block(ctx, w * 0.62, 8, w * 0.3, h - 16, COLOUR.paper);
-      for (let y = 15; y < h - 16; y += 11) block(ctx, w * 0.62, y, w * 0.17, 5, COLOUR.ink);
+    flowers(ctx, w, h) {
+      block(ctx, 0, 0, w, h, '#8a5a34', 12);
+      block(ctx, 5, 5, w - 10, h - 10, COLOUR.greenDark, 9);
+      const petals = ['#ff8fb8', COLOUR.paper, '#b779e0', COLOUR.exit];
+      for (let i = 0, y = 16; y < h - 8; y += 20) {
+        for (let x = 16 + (i % 2) * 8; x < w - 8; x += 22, i++) {
+          ellipse(ctx, x, y, 9, 9, petals[(i * 3) % petals.length]);
+          ellipse(ctx, x, y, 3.5, 3.5, COLOUR.mustard);
+        }
+      }
+    },
+    fountain(ctx, w, h) {
+      for (const [size, colour] of [[1, '#9fa9ba'], [0.88, '#d3dae4'], [0.76, '#5fb8e8'], [0.56, '#8fd3f4'], [0.3, '#d3dae4'], [0.14, COLOUR.paper]]) {
+        ellipse(ctx, w / 2, h / 2, (w / 2) * size, (h / 2) * size, colour);
+      }
     },
     sofa(ctx, w, h) {
       block(ctx, 0, 0, w, h, '#7a3b8f', 12);
@@ -106,10 +116,7 @@
     for (const item of job.decor) {
       ctx.save();
       ctx.translate(item.x - item.w / 2, item.y - item.h / 2);
-      withShadow(ctx, item.kind === 'rug' ? 2 : 4, () => {
-        block(ctx, 0, 0, item.w, item.h, item.kind === 'rug' ? job.colours.rug : 'rgba(43,33,66,0.5)', 4);
-      });
-      DRAW[item.kind](ctx, item.w, item.h, job.colours);
+      withShadow(ctx, item.kind === 'rug' ? 2 : 4, () => DRAW[item.kind](ctx, item.w, item.h, job.colours));
       ctx.restore();
     }
   }

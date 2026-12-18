@@ -1,7 +1,7 @@
 // People: the porters' cones and footsteps, and the player (always teal).
 (function (NM) {
   const { COLOUR, withShadow, tag, ellipse } = NM.paper;
-  const CONE_STRENGTH = { Calm: 0.34, Curious: 0.44, Searching: 0.5, Alarm: 0.62 };
+  const CONE_STRENGTH = { Calm: 0.5, Curious: 0.6, Searching: 0.66, Alarm: 0.78 };
 
   function drawCone(ctx, porter, game, heardOnly) {
     if (NM.noise.isAsleep(porter)) return;
@@ -10,6 +10,10 @@
     ctx.beginPath();
     for (const point of outline) ctx.lineTo(point.x, point.y);
     ctx.closePath();
+    // White first, so a cone has the same colour on every floor.
+    ctx.globalAlpha = heardOnly ? 0.4 : 0.6;
+    ctx.fillStyle = COLOUR.paper;
+    ctx.fill();
     ctx.globalAlpha = CONE_STRENGTH[porter.state] * (heardOnly ? 0.6 : 1);
     ctx.fillStyle = COLOUR.porter;
     ctx.fill();

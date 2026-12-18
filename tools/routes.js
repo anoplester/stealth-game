@@ -28,6 +28,19 @@ globalThis.ROUTES = (function () {
       yield { hold: [], press: ' ' };
       if (!current().objects.some((o) => o.forged && NM.memory.isAt(o, spotOf(id)))) throw new Error(`${id} was not forged`);
     }
+    // Takes something and stands in its place under the dust sheet, whatever tool that is.
+    function* beObject(id) {
+      yield* take(id, 1);
+      yield { hold: [], press: String(current().tools.findIndex((t) => t.kind === 'sheet') + 1) };
+      yield { hold: [], press: ' ' };
+      if (!current().player.sheetedAt) throw new Error('not under the sheet');
+    }
+    // Steps out from under the sheet and leaves a match in the gap.
+    function* outOfSheet(keys, id) {
+      yield { hold: keys };
+      yield { hold: [], press: 'e' };
+      if (!current().objects.some((o) => !o.carried && NM.memory.isAt(o, spotOf(id)))) throw new Error(`${id} was not replaced`);
+    }
     const leave = function* () {
       const { from, to } = current().job.exit;
       const middle = (from + to) / 2;
@@ -35,7 +48,7 @@ globalThis.ROUTES = (function () {
       yield* waitUntil(current, (g) => !NM.detection.isExitShut(g), 'the exit to open');
       yield* holdUntil(current, ['d'], (g) => g.won, 'walking out', 20);
     };
-    return { press, object, porter, spotOf, take, swap, forge, leave, go: (x, y, r) => goTo(NM, current, { x, y }, r) };
+    return { press, object, porter, spotOf, take, swap, forge, beObject, outOfSheet, leave, go: (x, y, r) => goTo(NM, current, { x, y }, r) };
   }
 
   function* frontParlour(NM, current) {
@@ -55,6 +68,31 @@ globalThis.ROUTES = (function () {
     yield* h.swap('clock', 6);
     yield* h.swap('globe');
     yield* h.swap('vase');
+    yield* h.leave();
+  }
+
+  function* palmCourt(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-lamp');
+    yield* h.take('spare-vase');
+    yield* h.go(700, 400, 40); // behind the screen
+    yield* h.beObject('lamp');
+    const fern = () => Math.cos(h.porter('fern').facing);
+    yield* waitUntil(current, () => fern() > 0.6, 'Fern to look this way');
+    yield* waitUntil(current, () => fern() < 0, 'Fern to look away');
+    yield* h.outOfSheet(['a'], 'lamp');
+    yield* h.swap('vase');
+    yield* h.leave();
+  }
+
+  function* ballroom(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-teapot');
+    yield* h.take('spare-globe');
+    yield* h.take('spare-gramophone');
+    yield* h.swap('globe', 1);
+    yield* h.swap('gramophone', 1);
+    yield* h.swap('teapot');
     yield* h.leave();
   }
 
@@ -88,6 +126,7 @@ globalThis.ROUTES = (function () {
   }
 
   return {
-    'front-parlour': frontParlour, 'clock-room': clockRoom, 'long-hall': longHall, 'counting-house': countingHouse,
+    'front-parlour': frontParlour, 'clock-room': clockRoom, 'long-hall': longHall,
+    'palm-court': palmCourt, 'counting-house': countingHouse, ballroom,
   };
 })();

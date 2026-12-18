@@ -135,7 +135,7 @@ globalThis.PLANNER = (function () {
       // The grid may just miss the only free spot. A small side step shifts it.
       if (!steps) steps = [['shift', ['a', 'w', 'd', 's'][nudges++ % 4]]];
       if (steps.risky && globalThis.ON_RISK) globalThis.ON_RISK(game, goal);
-      if (steps.risky && steps.safeHere) steps = [[], [], []]; // no safe way yet: wait for one
+      if (steps.risky && steps.safeHere) steps = [[], [], [], [], []]; // no safe way yet: wait a second
       for (const keys of steps.slice(0, globalThis.REPLAN_EVERY || 6)) {
         yield { hold: keys };
         used += 1;

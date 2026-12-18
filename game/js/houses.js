@@ -13,7 +13,9 @@
     ...things(Object.keys(NM.porters.KINDS), (name, rest) => ({ id: name.toLowerCase(), name, ...rest })),
     ...things(Object.keys(NM.cover.KINDS), (x, y) => ({ x, y })),
     ...things(['clock', 'vase', 'globe', 'teapot', 'lamp', 'gramophone', 'chair', 'chest'], (x, y, role) => ({ x, y, wanted: role === 'wanted', spare: role === 'spare' })),
-    ...things(['rug', 'sofa', 'shelf', 'table', 'bench', 'boxes'], (x, y, w, h) => ({ x, y, w, h })),
+    ...things([
+      'rug', 'sofa', 'shelf', 'table', 'bench', 'boxes', 'desk', 'bars', 'flowers', 'fountain',
+    ], (x, y, w, h) => ({ x, y, w, h })),
   };
 
   function doorway([from, to, vault]) {
@@ -30,7 +32,7 @@
     }
   }
 
-  NM.houses = [NM.plumHouse].map((build) => build(PARTS));
+  NM.houses = [NM.plumHouse, NM.fernHouse].map((build) => build(PARTS));
 
   // Each job gets its house's colours and floor, and knows its number and its place on the job board.
   NM.houses.forEach((house, index) => house.jobs.forEach((job, place) => {

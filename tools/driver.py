@@ -44,7 +44,11 @@ class Game:
         self.playwright.stop()
 
     def wait(self, milliseconds=TICK):
-        self.page.clock.run_for(milliseconds)
+        """Moves the page's clock on. Each jump is one drawn frame, in which the game runs every rule step
+        it owes (main.js catches up on at most 0.25 s a frame)."""
+        while milliseconds > 0:
+            self.page.clock.fast_forward(min(TICK, milliseconds))
+            milliseconds -= TICK
 
     def press(self, key):
         self.page.keyboard.press(key)

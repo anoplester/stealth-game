@@ -14,19 +14,25 @@
   }
 
   // How far a ray travels before it enters the rectangle; Infinity when it misses.
+  // This runs thousands of times a frame, so it makes no lists.
   function rayToRect(origin, dx, dy, rect) {
+    const left = rect.x - origin.x;
+    const top = rect.y - origin.y;
     let near = 0;
     let far = Infinity;
-    for (const [start, step, low, high] of [
-      [origin.x, dx, rect.x, rect.x + rect.w],
-      [origin.y, dy, rect.y, rect.y + rect.h],
-    ]) {
-      if (Math.abs(step) < 1e-9) {
-        if (start < low || start > high) return Infinity;
-        continue;
-      }
-      const a = (low - start) / step;
-      const b = (high - start) / step;
+    if (Math.abs(dx) < 1e-9) {
+      if (left > 0 || left + rect.w < 0) return Infinity;
+    } else {
+      const a = left / dx;
+      const b = (left + rect.w) / dx;
+      near = Math.max(near, Math.min(a, b));
+      far = Math.max(a, b);
+    }
+    if (Math.abs(dy) < 1e-9) {
+      if (top > 0 || top + rect.h < 0) return Infinity;
+    } else {
+      const a = top / dy;
+      const b = (top + rect.h) / dy;
       near = Math.max(near, Math.min(a, b));
       far = Math.min(far, Math.max(a, b));
     }
@@ -43,7 +49,9 @@
 
   function hasClearLine(from, to, blockers) {
     const distance = Math.hypot(to.x - from.x, to.y - from.y);
-    return castLook(from, angleBetween(from, to), distance, blockers) >= distance - 0.5;
+    const dx = (to.x - from.x) / (distance || 1);
+    const dy = (to.y - from.y) / (distance || 1);
+    return !blockers.some((rect) => rayToRect(from, dx, dy, rect) < distance - 0.5);
   }
 
   // eye: {x, y, facing, fov, range}
