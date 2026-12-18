@@ -9,6 +9,12 @@
   const box = (x, y, w, h) => ({ x: x - w / 2, y: y - h / 2, w, h });
   const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
+  // A folding screen stands up taller than its footprint.
+  function drawnRect(cover) {
+    const rect = NM.cover.coverRect(cover);
+    return cover.kind === 'screen' ? { ...rect, y: rect.y - 50, h: rect.h + 50 } : rect;
+  }
+
   // Everything on the board that a label must keep clear of, cones apart.
   function thingsInTheWay(game) {
     const { player, job } = game;
@@ -19,7 +25,7 @@
       ...player.carrying.map((_, i) => box(player.x + (i - (player.carrying.length - 1) / 2) * 34, player.y - 46, 40, 40)),
       ...game.objects.filter((o) => !o.carried).map((o) => box(o.x, o.y, 64, 64)),
       ...game.porters.filter((p) => p.noticed).map((p) => box(p.noticed.x, p.noticed.y, 92, 92)),
-      ...game.covers.map(NM.cover.coverRect),
+      ...game.covers.map(drawnRect),
       { x: WIDTH - 160, y: job.exit.from, w: 160, h: job.exit.to - job.exit.from },
     ];
   }
