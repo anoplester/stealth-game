@@ -53,7 +53,7 @@
     NM.drawBoard.drawBoard(ctx, game, state.showRoutes);
     ctx.restore();
     NM.drawPanel.drawPlayBar(ctx, VIEW.w, TOP_BAR, game);
-    NM.drawPanel.drawSidePanel(ctx, game, PANEL.x, PANEL.y, PANEL.w);
+    NM.drawPanel.drawSidePanel(ctx, game, PANEL.x, PANEL.y, PANEL.w, state.showRoutes);
   }
 
   const DRAW = {

@@ -2,6 +2,7 @@
 // change are painted once and kept as a picture.
 (function (NM) {
   const { COLOUR, line, withShadow, text, block } = NM.paper;
+  const SIGN = { w: 112, h: 54 };
   const kept = new Map();
 
   const FLOOR = {
@@ -128,20 +129,20 @@
     }
   }
 
+  // The doorway itself is bright (or barred), with a small sign beside it.
   function drawExit(ctx, job, shut) {
-    const { WIDTH } = NM.building;
+    const { WIDTH, WALL } = NM.building;
     const { from, to } = job.exit;
     const middle = (from + to) / 2;
-    const colour = shut ? COLOUR.paper : COLOUR.ink;
-    withShadow(ctx, 5, () => block(ctx, WIDTH - 166, from, 166, to - from, shut ? COLOUR.ink : COLOUR.exit, 8));
-    text(ctx, shut ? 'SHUT' : 'EXIT', WIDTH - 84, middle - 20, 58, colour, 'center');
-    if (shut) {
-      line(ctx, colour, 10, WIDTH - 110, middle + 20, WIDTH - 62, middle + 52);
-      line(ctx, colour, 10, WIDTH - 62, middle + 20, WIDTH - 110, middle + 52);
-    } else {
-      line(ctx, colour, 10, WIDTH - 140, middle + 36, WIDTH - 44, middle + 36);
-      line(ctx, colour, 10, WIDTH - 62, middle + 18, WIDTH - 40, middle + 36, WIDTH - 62, middle + 54);
-    }
+    const [back, front] = shut ? [COLOUR.missing, COLOUR.paper] : [COLOUR.exit, COLOUR.ink];
+    withShadow(ctx, 5, () => {
+      block(ctx, WIDTH - WALL - 2, from, WALL + 2, to - from, back, 3);
+      block(ctx, WIDTH - WALL - SIGN.w - 8, middle - SIGN.h / 2, SIGN.w, SIGN.h, back, 8);
+    });
+    text(ctx, shut ? 'SHUT' : 'EXIT', WIDTH - WALL - 8 - SIGN.w / 2, middle + 2, 42, front, 'center');
+    const x = WIDTH - WALL / 2;
+    if (shut) for (const y of [from + 24, middle, to - 24]) line(ctx, front, 7, x - 8, y - 8, x + 8, y + 8, x, y, x + 8, y - 8, x - 8, y + 8);
+    else for (const y of [middle - 34, middle, middle + 34]) line(ctx, front, 7, x - 6, y - 11, x + 6, y, x - 6, y + 11);
   }
 
   NM.drawRoom = { drawBuilding, drawVaultDoors, drawExit };

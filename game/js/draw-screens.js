@@ -70,7 +70,7 @@
     card(ctx, x, y, 640, 500, 'PAUSED', COLOUR.ink);
     const keys = [
       ['WASD', 'move'], ['Shift', 'creep, no noise'], ['E', 'take, place, hide'], ['Click / Space', 'use tool'],
-      ['1  2  3', 'choose tool'], ['Tab', 'porter routes'], ['M', NM.sound.isMuted() ? 'sound on' : 'mute'],
+      ['1  2  3', 'choose tool'], ['Tab', 'routes, names, key'], ['M', NM.sound.isMuted() ? 'sound on' : 'mute'],
     ];
     keys.forEach(([key, use], i) => {
       text(ctx, key, x + 270, y + 120 + i * 40, 29, COLOUR.blueDark, 'right');

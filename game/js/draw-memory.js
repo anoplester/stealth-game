@@ -62,21 +62,19 @@
   }
 
   // What the porter is thinking of: a picture of the thing that should be there.
-  function drawThought(ctx, porter) {
+  function drawThought(ctx, porter, placing) {
     const entry = porter.noticed;
-    // Beside the porter, on the side away from the gap, so neither the arrow nor the name is covered.
-    const awayFromGap = entry.x >= porter.x ? -1 : 1;
-    const fits = porter.x + awayFromGap * 205 > 20 && porter.x + awayFromGap * 205 < NM.building.WIDTH - 20;
-    const side = fits ? awayFromGap : -awayFromGap;
-    const x = porter.x + side * 134;
-    const y = Math.max(86, porter.y - 14);
+    const spot = placing.place(entry, porter, 136, 100);
+    if (!spot) return; // no free place: the arrow, the gap and the side panel still tell the story
+    const { x, y } = spot;
+    const [dx, dy] = [x - porter.x, y - porter.y];
     withShadow(ctx, 6, () => {
       ctx.fillStyle = COLOUR.paper;
       roundedRect(ctx, x - 68, y - 50, 136, 100, 34);
       ctx.fill();
-      for (const [away, radius] of [[57, 9], [42, 6]]) {
+      for (const [part, radius] of [[0.44, 9], [0.32, 6]]) {
         ctx.beginPath();
-        ctx.arc(porter.x + side * away, porter.y, radius, 0, Math.PI * 2);
+        ctx.arc(porter.x + dx * part, porter.y + dy * part, radius, 0, Math.PI * 2);
         ctx.fill();
       }
     });

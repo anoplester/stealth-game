@@ -47,7 +47,7 @@
     ctx.closePath();
     ctx.save();
     ctx.clip();
-    ctx.globalAlpha = heardOnly ? 0.72 : 1; // dimmer behind a wall
+    ctx.globalAlpha = heardOnly ? 0.9 : 1; // a little dimmer behind a wall
     NM.drawRoom.drawBuilding(ctx, job, true);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'multiply';

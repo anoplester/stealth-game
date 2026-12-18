@@ -2,6 +2,7 @@
 (function (NM) {
   const { COLOUR, text, tag, sheet, block } = NM.paper;
   const RULE = 'They remember the room. Leave it as they saw it.';
+  const NIGHT_RULE = 'They remember only what their lantern has lit.';
   const STATE_COLOUR = { Calm: COLOUR.greenDark, Curious: '#8a5600', Searching: COLOUR.ink, Alarm: COLOUR.missing };
 
   // Huge counts with their words, spread evenly over a dark bar: [[12, 'jobs'], …].
@@ -25,7 +26,7 @@
   function drawPlayBar(ctx, width, height, game) {
     block(ctx, 0, 0, width, height, COLOUR.ink);
     text(ctx, 'NOTHING MOVED', 22, height / 2 + 1, 33, COLOUR.exit);
-    text(ctx, RULE, width - 22, height / 2 + 1, 33, COLOUR.paper, 'right');
+    text(ctx, game.job.night ? NIGHT_RULE : RULE, width - 22, height / 2 + 1, 33, COLOUR.paper, 'right');
     NM.paper.tag(ctx, `${game.job.number} of ${NM.jobList.length}`, 382, height / 2, 30, COLOUR.exit, COLOUR.ink);
   }
 
@@ -96,6 +97,10 @@
       ctx.globalAlpha = object.carried ? 1 : 0.4;
       NM.drawObjects.drawObject(ctx, object.kind, at, y + 80, 0.85);
       ctx.restore();
+      // At night a mark means: somebody has lit this, so they will miss it.
+      if (game.job.night && !object.carried && NM.nightMemory.isRemembered(object, game)) {
+        NM.drawObjects.outlineObject(ctx, object.kind, at, y + 80, 1.12, COLOUR.remembered, 3.5, [6, 4]);
+      }
       if (!object.carried) return;
       NM.paper.line(ctx, COLOUR.greenDark, 8, at + 4, y + 92, at + 14, y + 102, at + 30, y + 78);
     });
@@ -116,31 +121,46 @@
     });
   }
 
-  function drawLegend(ctx, x, y, w) {
-    sheet(ctx, x, y, w, 162, COLOUR.paper);
-    NM.drawObjects.outlineObject(ctx, 'clock', x + 34, y + 25, 0.5, COLOUR.remembered, 3, [5, 4]);
-    text(ctx, 'was here', x + 68, y + 25, 29, COLOUR.remembered);
-    NM.drawObjects.outlineObject(ctx, 'clock', x + 34, y + 63, 0.54, COLOUR.missing, 5, [8, 4]);
-    text(ctx, 'missing now', x + 68, y + 63, 29, COLOUR.missing);
-    block(ctx, x + 16, y + 86, 36, 28, '#fff07a', 4);
-    text(ctx, 'light: seen fast', x + 68, y + 100, 28, COLOUR.ink);
-    block(ctx, x + 16, y + 123, 36, 28, '#b4bcee', 4);
-    text(ctx, 'shade: safer', x + 68, y + 137, 28, COLOUR.ink);
+  // What E would do here, always in the same place. With nothing in reach it says where the key is.
+  function drawAction(ctx, game, x, y, w) {
+    const action = NM.player.actionHere(game);
+    sheet(ctx, x, y, w, 54, action ? COLOUR.exit : COLOUR.paper);
+    text(ctx, action ? `E  ${action.verb}` : game.job.number === 1 ? 'Hold Tab: routes' : 'Hold Tab: map key', x + 16, y + 28, 29, COLOUR.ink);
   }
 
-  function drawSidePanel(ctx, game, x, y, w) {
-    const spare = game.tools.length ? 0 : 20;
+  // What the marks on the floor mean. Also shown in the codex.
+  function drawLegend(ctx, x, y, w, night) {
+    const [wasHere, bright, shade] = night
+      ? [['lit: remembered'], ['moonlight', '#a9c8ff'], ['dark: safer', '#1b2060']]
+      : [['was here'], ['light: seen fast', '#fff07a'], ['shade: safer', '#b4bcee']];
+    sheet(ctx, x, y, w, 162, COLOUR.paper);
+    NM.drawObjects.outlineObject(ctx, 'clock', x + 34, y + 25, 0.5, COLOUR.remembered, 3, [5, 4]);
+    text(ctx, wasHere[0], x + 68, y + 25, 28, COLOUR.remembered);
+    NM.drawObjects.outlineObject(ctx, 'clock', x + 34, y + 63, 0.54, COLOUR.missing, 5, [8, 4]);
+    text(ctx, 'missing now', x + 68, y + 63, 28, COLOUR.missing);
+    block(ctx, x + 16, y + 86, 36, 28, bright[1], 4);
+    text(ctx, bright[0], x + 68, y + 100, 28, COLOUR.ink);
+    block(ctx, x + 16, y + 123, 36, 28, shade[1], 4);
+    text(ctx, shade[0], x + 68, y + 137, 28, COLOUR.ink);
+  }
+
+  // The legend stands in the panel during the first job only. Later, holding Tab shows it in place of the news.
+  function drawSidePanel(ctx, game, x, y, w, showKey) {
+    const first = game.job.number === 1;
+    const gap = first ? 10 : game.tools.length ? 16 : 24;
     let top = y;
     const place = (draw, height) => {
       draw(ctx, game, x, top, w);
-      top += height + 7 + spare;
+      top += height + gap;
     };
-    place(drawNews, 158);
+    const drawKey = (_, __, ...at) => drawLegend(ctx, ...at, game.job.night);
+    place(showKey && !first ? drawKey : drawNews, 162);
     place(drawPorterList, 162);
     place(drawCarrying, 118);
     if (game.tools.length) place(drawToolbar, 76);
-    drawLegend(ctx, x, top, w);
+    place(drawAction, 54);
+    if (first) place(drawKey, 162);
   }
 
-  NM.drawPanel = { STATE_COLOUR, currentNews, drawTotals, drawPlayBar, drawSidePanel };
+  NM.drawPanel = { STATE_COLOUR, currentNews, drawTotals, drawPlayBar, drawLegend, drawSidePanel };
 })(globalThis.NM ??= {});

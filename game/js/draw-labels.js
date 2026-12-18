@@ -1,32 +1,79 @@
-// Labels: puts every name where it covers no character and no other name.
+// Labels: finds a free place for every name and thought, where it covers no cone, character or object.
+// A label with no free place is left out: the side panel says the same thing.
 (function (NM) {
   const { COLOUR, tag, tagSize } = NM.paper;
-  const SIDES = [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1], [0, 2], [0, -2]];
-  const lastSide = new WeakMap(); // a name stays on its side while it can, so it does not jump about
+  const TURNS = [0.25, 0.75, 0.15, 0.35, 0.65, 0.85, 0, 0.5]; // parts of a full turn: below first, then above
+  const lastPlace = new WeakMap(); // a label stays where it is while it can, so it does not jump about
+  const MARGIN = 30;
 
   const box = (x, y, w, h) => ({ x: x - w / 2, y: y - h / 2, w, h });
-  const shared = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x))
-    * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-  // Each label: [who, words, size, colour, pixels below, where]. The first ones choose first.
-  function drawLabels(ctx, game, labels) {
-    const { WIDTH, HEIGHT } = NM.building;
-    const { player } = game;
-    const taken = game.porters.map((p) => box(p.x, p.y, 84, 84));
-    taken.push(player.hiddenIn || box(player.x, player.y, 64, player.sheetedAt ? 92 : 64));
-    for (const [who, words, size, colour, away, at = who.hiddenIn || who] of labels) {
+  // Everything on the board that a label must keep clear of, cones apart.
+  function thingsInTheWay(game) {
+    const { player, job } = game;
+    const { WIDTH } = NM.building;
+    return [
+      ...game.porters.map((p) => box(p.x, p.y, 84, 84)),
+      player.hiddenIn?.w ? NM.cover.coverRect(player.hiddenIn) : box(player.x, player.y, 72, 72),
+      ...player.carrying.map((_, i) => box(player.x + (i - (player.carrying.length - 1) / 2) * 34, player.y - 46, 40, 40)),
+      ...game.objects.filter((o) => !o.carried).map((o) => box(o.x, o.y, 64, 64)),
+      ...game.porters.filter((p) => p.noticed).map((p) => box(p.noticed.x, p.noticed.y, 92, 92)),
+      ...game.covers.map(NM.cover.coverRect),
+      { x: WIDTH - 160, y: job.exit.from, w: 160, h: job.exit.to - job.exit.from },
+    ];
+  }
+
+  // A place finder for one frame. Whatever it has placed is in the way of the next.
+  function startPlacing(game) {
+    const taken = thingsInTheWay(game);
+    const blockers = NM.cover.sightBlockers(game);
+    const eyes = game.porters.filter((p) => !NM.noise.isAsleep(p));
+
+    function isInCone(area) {
+      for (let i = 0; i <= 6; i++) {
+        for (let j = 0; j <= 2; j++) {
+          const point = { x: area.x + (area.w * i) / 6, y: area.y + (area.h * j) / 2 };
+          if (eyes.some((eye) => NM.sight.canSeePoint(eye, point, blockers))) return true;
+        }
+      }
+      return false;
+    }
+
+    function isFree(area) {
+      const inside = area.x > MARGIN && area.y > MARGIN && area.x + area.w < game.width - MARGIN && area.y + area.h < game.height - MARGIN;
+      return inside && !taken.some((other) => overlap(area, other)) && !isInCone(area);
+    }
+
+    // Tries places round a point, near ones first. key is who the label belongs to.
+    function place(key, at, w, h) {
+      const spots = [];
+      for (const far of [0, 26, 56, 90]) {
+        for (const turn of TURNS) {
+          const angle = turn * Math.PI * 2;
+          spots.push({ dx: Math.cos(angle) * (w / 2 + 44 + far), dy: Math.sin(angle) * (h / 2 + 40 + far) });
+        }
+      }
+      const before = lastPlace.get(key);
+      if (before) spots.unshift(before);
+      const spot = spots.find(({ dx, dy }) => isFree(box(at.x + dx, at.y + dy, w, h)));
+      if (!spot) return null;
+      lastPlace.set(key, spot);
+      taken.push(box(at.x + spot.dx, at.y + spot.dy, w, h));
+      return { x: at.x + spot.dx, y: at.y + spot.dy };
+    }
+
+    return { place };
+  }
+
+  // Each label: [who, words, size, colour, where]. The first ones choose first.
+  function drawLabels(ctx, placing, labels) {
+    for (const [who, words, size, colour, at = who] of labels) {
       const { w, h } = tagSize(ctx, words, size);
-      const [best] = SIDES.map(([dx, dy], side) => {
-        const x = Math.max(30 + w / 2, Math.min(WIDTH - 30 - w / 2, at.x + dx * (w / 2 + 46)));
-        const y = Math.max(30 + h / 2, Math.min(HEIGHT - 30 - h / 2, at.y + dy * away));
-        const covered = taken.reduce((sum, other) => sum + shared(box(x, y, w, h), other), 0);
-        return { x, y, side, cost: covered * 9 + side * 40 - (lastSide.get(who) === side ? 60 : 0) };
-      }).sort((a, b) => a.cost - b.cost);
-      lastSide.set(who, best.side);
-      taken.push(box(best.x, best.y, w, h));
-      tag(ctx, words, best.x, best.y, size, colour, COLOUR.paper);
+      const spot = placing.place(who, at, w, h);
+      if (spot) tag(ctx, words, spot.x, spot.y, size, colour, COLOUR.paper);
     }
   }
 
-  NM.drawLabels = { drawLabels };
+  NM.drawLabels = { startPlacing, drawLabels };
 })(globalThis.NM ??= {});

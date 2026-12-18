@@ -1,6 +1,7 @@
 // Board: puts one frame of the building together, from the floor up.
 (function (NM) {
   const { COLOUR, ellipse } = NM.paper;
+  const NAME_SECONDS = 5;
 
   function drawRoutes(ctx, game) {
     ctx.save();
@@ -21,14 +22,16 @@
     ctx.restore();
   }
 
-  // Who you are, what E would do here, and every porter's name.
-  function labels(game) {
+  // Names help at the start of a job, when somebody is worried, and whenever Tab is held. Otherwise the floor stays clear.
+  function labels(game, showNames) {
     const { player } = game;
     const action = NM.player.actionHere(game);
+    const you = NM.drawPeople.playerLabel(game);
+    const starting = showNames || game.time < NAME_SECONDS;
     return [
-      [player, NM.drawPeople.playerLabel(game), 31, COLOUR.playerDark, player.sheetedAt ? 70 : 56],
-      [player.carrying, action && `E  ${action.verb}`, 28, COLOUR.ink, player.carrying.length ? -88 : -64, player],
-      ...game.porters.map((p) => [p, NM.drawPorters.nameTag(p, game), 28, COLOUR.porterDark, 64]),
+      [player, (starting || you !== 'YOU') && you, 31, COLOUR.playerDark, player.hiddenIn || player],
+      [player.carrying, action && `E  ${action.verb}`, 28, COLOUR.ink, player],
+      ...game.porters.map((p) => [p, (starting || p.state !== NM.porters.STATE.CALM) && NM.drawPorters.nameTag(p, game), 28, COLOUR.porterDark]),
     ].filter(([, words]) => words);
   }
 
@@ -62,9 +65,10 @@
     drawPeople.drawPlayer(ctx, game, () => {
       for (const cover of game.covers.filter((c) => c.soft)) NM.drawCover.drawCover(ctx, cover);
     });
-    for (const porter of noticing) drawMemory.drawThought(ctx, porter);
     NM.paper.setNight(false);
-    NM.drawLabels.drawLabels(ctx, game, labels(game));
+    const placing = NM.drawLabels.startPlacing(game);
+    for (const porter of noticing) drawMemory.drawThought(ctx, porter, placing);
+    NM.drawLabels.drawLabels(ctx, placing, labels(game, showRoutes));
   }
 
   NM.drawBoard = { drawBoard };
