@@ -3,7 +3,7 @@
   const COLOUR = {
     ink: '#2b2142', paper: '#fffaf0', cream: '#f7e9cc', creamDark: '#ead6ae',
     porterPale: '#ffc3b3', remembered: '#1d2b5c', mustard: '#e9b648',
-    porter: '#ff7358', porterDark: '#c9452e', player: '#0aa79d', playerDark: '#056b66',
+    porter: '#ff7358', porterDark: '#c9452e', player: '#0aa79d', playerDark: '#056b66', rim: '#7dffe6',
     missing: '#d0021b', blue: '#3d62b3', blueDark: '#294585', green: '#5b9e3f', greenDark: '#3c7327',
     wood: '#b97c43', woodDark: '#8a5629', exit: '#ffd94a',
   };

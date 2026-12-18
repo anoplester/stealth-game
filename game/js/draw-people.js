@@ -25,17 +25,29 @@
     ctx.restore();
   }
 
+  // A hooded cloak that ends in a point behind: no porter and no furniture has this outline.
+  const CLOAK = new Path2D('M22 0 C22 14 12 25 -1 25 C-12 25 -16 14 -34 0 C-16 -14 -12 -25 -1 -25 C12 -25 22 -14 22 0 Z');
+
   function drawWren(ctx, person, size = 1) {
     ctx.save();
     ctx.translate(person.x, person.y);
     ctx.rotate(person.facing);
     ctx.scale(size, size);
-    withShadow(ctx, 6, () => ellipse(ctx, 0, 0, 23, 31, COLOUR.paper));
-    ellipse(ctx, 0, 0, 19, 27, COLOUR.playerDark);
-    ellipse(ctx, 3, 0, 18, 18, COLOUR.player);
-    for (const side of [-7, 7]) {
-      ellipse(ctx, 13, side, 4.5, 5.5, COLOUR.paper);
-      ellipse(ctx, 15, side, 2.4, 2.8, COLOUR.ink);
+    // Ink, then a bright rim, then teal: the rim shows on dark floors and the ink on pale ones.
+    ctx.lineJoin = 'round';
+    const edge = (colour, width) => {
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = width;
+      ctx.stroke(CLOAK);
+    };
+    withShadow(ctx, 6, () => edge(COLOUR.ink, 15));
+    edge(COLOUR.rim, 9);
+    ctx.fillStyle = COLOUR.playerDark;
+    ctx.fill(CLOAK);
+    ellipse(ctx, 5, 0, 17, 18, COLOUR.player);
+    for (const side of [-8, 8]) {
+      ellipse(ctx, 13, side, 6, 6.5, COLOUR.paper);
+      ellipse(ctx, 15, side, 3, 3.6, COLOUR.ink);
     }
     ctx.restore();
   }
@@ -55,7 +67,7 @@
   function drawBundle(ctx, player) {
     player.carrying.forEach((object, i) => {
       const spread = (i - (player.carrying.length - 1) / 2) * 34;
-      NM.drawObjects.drawObject(ctx, object.kind, player.x + spread, player.y - 40, 0.62);
+      NM.drawObjects.drawObject(ctx, object.kind, player.x + spread, player.y - 46, 0.62);
     });
   }
 
@@ -64,7 +76,7 @@
     const curtain = NM.cover.curtainOver(game, player);
     if (player.sheetedAt) drawSheeted(ctx, player.sheetedAt.kind, player.x, player.y);
     else if (!player.hiddenIn) {
-      drawWren(ctx, player, 1.1);
+      drawWren(ctx, player, 1.25);
       if (!curtain) drawBundle(ctx, player);
     }
     drawCurtains();
