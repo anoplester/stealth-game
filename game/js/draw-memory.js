@@ -85,5 +85,5 @@
     text(ctx, '?', x + 36, y + 3, 72, COLOUR.missing, 'center', '900');
   }
 
-  NM.drawMemory = { drawRemembered, drawNoticeLink, drawGap, drawThought };
+  NM.drawMemory = { outlineBox, drawRemembered, drawNoticeLink, drawGap, drawThought };
 })(globalThis.NM ??= {});

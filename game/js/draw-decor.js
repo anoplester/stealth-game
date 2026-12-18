@@ -116,17 +116,41 @@
       ellipse(ctx, w / 2, h / 2, w * 0.36, h * 0.24, COLOUR.paper);
       ellipse(ctx, w / 2, h / 2, w * 0.16, h * 0.17, '#e6eaf0');
     },
+    bed(ctx, w, h) {
+      block(ctx, 0, 0, w, h, COLOUR.woodDark, 8);
+      block(ctx, 6, 6, w - 12, h - 12, COLOUR.paper, 6);
+      for (const x of [12, w / 2 + 3]) block(ctx, x, 12, w / 2 - 15, 24, '#cfd9ee', 7);
+      block(ctx, 6, 44, w - 12, h - 50, '#8e4fa8', 6);
+      block(ctx, 6, 44, w - 12, 13, '#e7c9f2', 3);
+      for (let y = 72; y < h - 12; y += 18) block(ctx, 6, y, w - 12, 4, '#a566bb');
+    },
+    telescope(ctx, w, h) {
+      for (const [x, y] of [[0.1, 0.9], [0.5, 1], [0.9, 0.85]]) NM.paper.line(ctx, COLOUR.woodDark, 6, w / 2, h / 2, w * x, h * y);
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-0.8);
+      block(ctx, -w * 0.5, -8, w * 0.45, 16, COLOUR.mustard, 4);
+      block(ctx, -w * 0.1, -12, w * 0.6, 24, '#d8a23a', 4);
+      block(ctx, w * 0.42, -15, 10, 30, COLOUR.woodDark, 3);
+      ctx.restore();
+    },
+    bath(ctx, w, h) {
+      block(ctx, 0, 0, w, h, '#8f99a8', w / 2);
+      block(ctx, 4, 4, w - 8, h - 8, COLOUR.paper, w / 2);
+      block(ctx, 11, 11, w - 22, h - 22, '#8fd3f4', w / 2);
+      ellipse(ctx, w / 2, 20, 5, 5, COLOUR.mustard);
+    },
     bars(ctx, w, h) {
       block(ctx, 0, 0, w, h, '#8f99a8', 2);
       for (let x = 8; x < w - 6; x += 16) block(ctx, x, 3, 7, h - 6, '#dfe5ec', 2);
     },
   };
 
-  function drawDecor(ctx, job) {
+  function drawDecor(ctx, job, rugColours = job.colours) {
     for (const item of job.decor) {
       ctx.save();
       ctx.translate(item.x - item.w / 2, item.y - item.h / 2);
-      withShadow(ctx, item.kind === 'rug' ? 2 : 4, () => DRAW[item.kind](ctx, item.w, item.h, job.colours));
+      withShadow(ctx, item.kind === 'rug' ? 2 : 4, () => DRAW[item.kind](ctx, item.w, item.h, rugColours));
       ctx.restore();
     }
   }

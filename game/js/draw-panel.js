@@ -80,7 +80,7 @@
     const size = rows.length > 3 ? 25 : 29;
     rows.forEach((row, i) => {
       const middle = y + 4 + each / 2 + i * each + (rows.length < 3 ? 14 : 0);
-      NM.drawPorters.drawPorterKind(ctx, row.kind, x + 28, middle, 0, each > 45 ? 0.5 : 0.4);
+      NM.drawPorters.drawPorterKind(ctx, row.kind, x + 28, middle, 0, each > 45 ? 0.5 : 0.4, game.job.night);
       text(ctx, row.name, x + 60, middle, row.name.includes('+') ? 25 : size, COLOUR.ink);
       tag(ctx, row.word, x + w - 72, middle, each > 45 ? 23 : 21, STATE_COLOUR[row.state], COLOUR.paper);
     });

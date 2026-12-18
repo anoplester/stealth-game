@@ -6,6 +6,7 @@
   function drawCone(ctx, porter, game, heardOnly) {
     if (NM.noise.isAsleep(porter)) return;
     const outline = NM.sight.coneOutline(porter, NM.cover.sightBlockers(game));
+    if (porter.lantern) return NM.drawNight.drawBeam(ctx, game.job, porter, outline, heardOnly);
     ctx.save();
     ctx.beginPath();
     for (const point of outline) ctx.lineTo(point.x, point.y);

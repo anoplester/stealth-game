@@ -207,7 +207,46 @@ globalThis.ROUTES = (function () {
     yield* h.leave();
   }
 
+  // At night the order matters: first what no lantern has lit yet, then the vase that Wick has seen.
+  function* lightsOut(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-vase', 2);
+    yield* h.take('gramophone', 2);
+    yield* h.take('globe', 2);
+    yield* h.swap('vase', 2);
+    yield* h.leave();
+  }
+
+  function* moonGallery(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-globe', 1);
+    yield* h.take('spare-lamp', 1);
+    yield* h.go(550, 350, 30);
+    yield* h.use('wedge'); // shuts Flint and his lantern out of the gallery
+    yield* h.take('chest', 1);
+    yield* h.swap('globe', 2);
+    yield* h.swap('lamp', 4);
+    yield* h.go(896, 752, 24); // in the curtain until Cinder has gone up
+    yield* h.leave();
+  }
+
+  function* midnightCount(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-lamp', 2);
+    yield* h.take('chest', 2); // creeps: Snuff stays asleep, so nobody ever knew it was there
+    yield* h.take('gramophone', 2);
+    yield* h.swap('lamp', 2);
+    yield* h.go(490, 752, 24); // in the curtain, until Vesper has looked at the clock and away again
+    const looksDown = () => Math.sin(h.porter('vesper').facing) > 0.8;
+    yield* waitUntil(current, () => !looksDown(), 'Vesper to look at the clock');
+    yield* waitUntil(current, looksDown, 'Vesper to look away');
+    yield* h.forge('clock', 1);
+    yield* h.go(490, 752, 24);
+    yield* h.leave();
+  }
+
   return {
+    'lights-out': lightsOut, 'moon-gallery': moonGallery, 'midnight-count': midnightCount,
     'front-parlour': frontParlour, 'clock-room': clockRoom, 'long-hall': longHall,
     'palm-court': palmCourt, 'counting-house': countingHouse, ballroom,
     'night-shift': nightShift, 'signal-room': signalRoom, 'music-room': musicRoom,

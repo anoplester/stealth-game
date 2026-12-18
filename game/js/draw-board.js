@@ -36,6 +36,7 @@
     const { drawPeople, drawPorters, drawMemory, drawTools } = NM;
     const heardOnly = (porter) => drawPeople.isHeardOnly(game, porter);
     const noticing = game.porters.filter((p) => p.noticed);
+    NM.paper.setNight(game.job.night);
     NM.drawRoom.drawBuilding(ctx, game.job);
     for (const porter of game.porters) drawPeople.drawCone(ctx, porter, game, heardOnly(porter));
     for (const porter of game.porters) drawPorters.drawEarshot(ctx, porter);
@@ -44,7 +45,8 @@
     for (const object of game.objects) {
       if (!object.carried) NM.drawObjects.drawObject(ctx, object.kind, object.x, object.y);
     }
-    for (const porter of game.porters) drawMemory.drawRemembered(ctx, porter, game);
+    if (game.job.night) NM.drawNight.drawWasHere(ctx, game);
+    else for (const porter of game.porters) drawMemory.drawRemembered(ctx, porter, game);
     NM.drawRoom.drawVaultDoors(ctx, game);
     drawTools.drawWedgedDoors(ctx, game);
     for (const cover of NM.cover.solidCovers(game)) NM.drawCover.drawCover(ctx, cover);
@@ -61,6 +63,7 @@
       for (const cover of game.covers.filter((c) => c.soft)) NM.drawCover.drawCover(ctx, cover);
     });
     for (const porter of noticing) drawMemory.drawThought(ctx, porter);
+    NM.paper.setNight(false);
     NM.drawLabels.drawLabels(ctx, game, labels(game));
   }
 

@@ -21,6 +21,14 @@
       for (let y = 0; y * 80 < h; y++) for (let x = y % 2; x * 80 < w; x += 2) ctx.fillRect(x * 80, y * 80, 80, 80);
       ctx.globalAlpha = 1;
     },
+    diamonds(ctx, w, h) {
+      for (let x = -h; x < w; x += 90) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + h, h);
+        ctx.moveTo(x + h, 0);
+        ctx.lineTo(x, h);
+      }
+    },
     slabs(ctx, w, h) {
       for (let row = 0; row * 96 < h; row++) {
         ctx.rect(0, row * 96, w, 0);
@@ -42,16 +50,19 @@
   function drawLight(ctx, job) {
     ctx.save();
     for (const patch of job.shade) {
-      ctx.fillStyle = 'rgba(84, 104, 214, 0.27)';
+      ctx.fillStyle = job.night ? 'rgba(6, 8, 40, 0.36)' : 'rgba(84, 104, 214, 0.27)';
       tracePatch(ctx, patch);
       ctx.fill();
     }
     for (const patch of job.bright) {
-      ctx.fillStyle = 'rgba(255, 240, 120, 0.8)';
-      tracePatch(ctx, patch);
-      ctx.fill();
+      if (job.night) NM.drawNight.paintMoonlight(ctx, patch, tracePatch);
+      else {
+        ctx.fillStyle = 'rgba(255, 240, 120, 0.8)';
+        tracePatch(ctx, patch);
+        ctx.fill();
+      }
       // The shadow of the window bars.
-      ctx.strokeStyle = 'rgba(160, 130, 60, 0.4)';
+      ctx.strokeStyle = job.night ? 'rgba(36, 48, 110, 0.55)' : 'rgba(160, 130, 60, 0.4)';
       ctx.lineWidth = 6;
       ctx.beginPath();
       const lean = patch.lean || 0;
@@ -75,30 +86,33 @@
     for (const w of solid) block(ctx, w.x + 4, w.y + 4, w.w - 8, w.h - 8, colours.wallTop, 2);
   }
 
-  function paintBuilding(ctx, job) {
+  // lit is the same room by lantern light: the picture a beam uncovers at night.
+  function paintBuilding(ctx, job, lit) {
     const { WIDTH, HEIGHT, buildWalls } = NM.building;
-    block(ctx, 0, 0, WIDTH, HEIGHT, job.colours.floor);
-    ctx.strokeStyle = job.colours.line;
+    block(ctx, 0, 0, WIDTH, HEIGHT, lit ? job.colours.litFloor : job.colours.floor);
+    ctx.strokeStyle = lit ? job.colours.litLine : job.colours.line;
     ctx.lineWidth = 2;
     ctx.beginPath();
     FLOOR[job.floor](ctx, WIDTH, HEIGHT);
     ctx.stroke();
-    NM.drawDecor.drawDecor(ctx, job);
-    drawLight(ctx, job);
+    NM.drawDecor.drawDecor(ctx, job, lit ? job.colours.litRug : job.colours);
+    if (job.night && !lit) NM.drawNight.paintDarkness(ctx, WIDTH, HEIGHT);
+    if (!lit) drawLight(ctx, job);
     drawWalls(ctx, buildWalls(job).walls, job.colours);
+    if (job.night) NM.drawNight.paintWindows(ctx, job);
   }
 
-  function drawBuilding(ctx, job) {
+  function drawBuilding(ctx, job, lit = false) {
     const { WIDTH, HEIGHT } = NM.building;
     const scale = Math.max(1, ctx.getTransform().a);
-    const key = `${job.id} ${scale}`;
+    const key = `${job.id} ${scale} ${lit}`;
     if (!kept.has(key)) {
       const picture = document.createElement('canvas');
       picture.width = Math.ceil(WIDTH * scale);
       picture.height = Math.ceil(HEIGHT * scale);
       const pictureCtx = picture.getContext('2d');
       pictureCtx.scale(scale, scale);
-      paintBuilding(pictureCtx, job);
+      paintBuilding(pictureCtx, job, lit);
       kept.set(key, picture);
     }
     ctx.drawImage(kept.get(key), 0, 0, WIDTH, HEIGHT);

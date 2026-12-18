@@ -9,13 +9,22 @@
   };
   const FONT = '"Trebuchet MS", "Segoe UI", sans-serif';
 
+  // Shadows are ink by day. At night they turn into a pale rim, so things stand out from a dark floor.
+  const DAY = { colour: 'rgba(43, 33, 66, 0.38)', blur: 1.6, drop: 1 };
+  const NIGHT = { colour: 'rgba(190, 206, 255, 0.75)', blur: 1.3, drop: 0 };
+  let shadow = DAY;
+
+  function setNight(night) {
+    shadow = night ? NIGHT : DAY;
+  }
+
   // Draws with a soft shadow, as if the shape were a piece of paper lying on the one below.
   function withShadow(ctx, height, draw) {
     ctx.save();
-    ctx.shadowColor = 'rgba(43, 33, 66, 0.38)';
-    ctx.shadowBlur = height * 1.6;
-    ctx.shadowOffsetX = height * 0.6;
-    ctx.shadowOffsetY = height;
+    ctx.shadowColor = shadow.colour;
+    ctx.shadowBlur = height * shadow.blur;
+    ctx.shadowOffsetX = height * 0.6 * shadow.drop;
+    ctx.shadowOffsetY = height * shadow.drop;
     draw();
     ctx.restore();
   }
@@ -74,5 +83,5 @@
     withShadow(ctx, 4, () => block(ctx, x, y, w, h, colour, radius));
   }
 
-  NM.paper = { COLOUR, FONT, withShadow, roundedRect, text, tag, tagSize, line, ellipse, block, sheet };
+  NM.paper = { COLOUR, FONT, setNight, withShadow, roundedRect, text, tag, tagSize, line, ellipse, block, sheet };
 })(globalThis.NM ??= {});

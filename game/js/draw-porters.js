@@ -133,6 +133,7 @@
   function drawPorterBody(ctx, porter, size = 1) {
     const kit = KIT[porter.kind];
     const wide = kit.shoulders;
+    const hands = porter.lantern && kit.hands.length ? [[26, -15], [26, 15]] : kit.hands; // both hold the lantern
     ctx.save();
     ctx.translate(porter.x, porter.y);
     ctx.rotate(porter.facing);
@@ -140,12 +141,13 @@
     withShadow(ctx, 6, () => {
       kit.under(ctx);
       block(ctx, -18, -wide - 4, 30, wide * 2 + 8, COLOUR.paper, 15);
-      for (const [x, y] of kit.hands) arm(ctx, Math.sign(y) * (wide - 7), x, y, COLOUR.paper, 20);
+      for (const [x, y] of hands) arm(ctx, Math.sign(y) * (wide - 7), x, y, COLOUR.paper, 20);
     });
-    for (const [x, y] of kit.hands) arm(ctx, Math.sign(y) * (wide - 7), x, y, COLOUR.porterDark, 13);
+    for (const [x, y] of hands) arm(ctx, Math.sign(y) * (wide - 7), x, y, COLOUR.porterDark, 13);
     block(ctx, -14, -wide, 22, wide * 2, COLOUR.porterDark, 11);
-    kit.over(ctx);
-    for (const [x, y] of kit.hands) {
+    if (porter.lantern && porter.kind !== 'dozer') NM.drawNight.drawLantern(ctx);
+    else kit.over(ctx);
+    for (const [x, y] of hands) {
       ellipse(ctx, x, y, 7.5, 7, PEAK);
       ellipse(ctx, x, y, 6, 5.5, SKIN);
     }
@@ -154,10 +156,10 @@
   }
 
   // Two partners, side by side: the way a Pair is shown in lists.
-  function drawPorterKind(ctx, kind, x, y, facing, size) {
+  function drawPorterKind(ctx, kind, x, y, facing, size, lantern = false) {
     const places = kind === 'pair' ? [[-13, -22], [13, 22]] : [[0, 0]];
     const small = kind === 'pair' ? size * 0.82 : size;
-    for (const [dx, dy] of places) drawPorterBody(ctx, { kind, x: x + dx * size, y: y + dy * size, facing }, small);
+    for (const [dx, dy] of places) drawPorterBody(ctx, { kind, x: x + dx * size, y: y + dy * size, facing, lantern }, small);
   }
 
   // Partners who walk together share one name tag, so their names never cover each other.
