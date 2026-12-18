@@ -2,7 +2,7 @@
 (function (NM) {
   const TRAIL_STEP = 9; // pixels between two points of the leader's trail
   const TRAIL_LENGTH = 8; // so the partner walks about 70 pixels behind
-  const LOOK_BACK = 2.5; // radians: the partner watches the other way
+  const LOOK_BACK = Math.PI; // the partner watches straight behind
   const CATCH_UP = 92; // pixels a second
 
   function leaderOf(porter, game) {

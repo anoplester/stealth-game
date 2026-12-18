@@ -24,7 +24,7 @@ globalThis.ROUTES = (function () {
     // Takes something and leaves a paper copy in its place.
     function* forge(id, linger) {
       yield* take(id, linger);
-      yield { hold: [], press: '2' };
+      yield { hold: [], press: String(current().tools.findIndex((t) => t.kind === 'forgery') + 1) };
       yield { hold: [], press: ' ' };
       if (!current().objects.some((o) => o.forged && NM.memory.isAt(o, spotOf(id)))) throw new Error(`${id} was not forged`);
     }
@@ -138,6 +138,38 @@ globalThis.ROUTES = (function () {
     yield* h.leave();
   }
 
+  function* twins(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-lamp');
+    yield* h.take('spare-vase');
+    yield* h.swap('lamp', 2);
+    yield* h.swap('vase', 2);
+    yield* h.take('chest', 2);
+    yield* h.leave();
+  }
+
+  function* springClean(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-vase');
+    yield* h.take('spare-teapot');
+    yield* h.swap('teapot', 2);
+    yield* h.swap('vase', 2);
+    yield* waitUntil(current, () => h.object('globe').x === 1000, 'Dab to put the globe down');
+    yield* goTo(NM, current, h.object('globe'), 62, 2);
+    yield { hold: [], press: 'e' };
+    yield* h.leave();
+  }
+
+  function* lastSale(NM, current) {
+    const h = helper(NM, current);
+    yield* h.take('spare-clock');
+    yield* h.take('spare-globe');
+    yield* h.swap('globe', 2);
+    yield* h.forge('chest');
+    yield* h.swap('clock', 2);
+    yield* h.leave();
+  }
+
   function* countingHouse(NM, current) {
     const h = helper(NM, current);
     yield* h.forge('lamp');
@@ -171,5 +203,6 @@ globalThis.ROUTES = (function () {
     'front-parlour': frontParlour, 'clock-room': clockRoom, 'long-hall': longHall,
     'palm-court': palmCourt, 'counting-house': countingHouse, ballroom,
     'night-shift': nightShift, 'signal-room': signalRoom, 'music-room': musicRoom,
+    twins, 'spring-clean': springClean, 'last-sale': lastSale,
   };
 })();

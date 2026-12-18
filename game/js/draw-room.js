@@ -15,6 +15,12 @@
       for (let x = 0; x < w; x += 70) ctx.rect(x, 0, 0, h);
       for (let y = 0; y < h; y += 70) ctx.rect(0, y, w, 0);
     },
+    checks(ctx, w, h) {
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.globalAlpha = 0.6;
+      for (let y = 0; y * 80 < h; y++) for (let x = y % 2; x * 80 < w; x += 2) ctx.fillRect(x * 80, y * 80, 80, 80);
+      ctx.globalAlpha = 1;
+    },
     slabs(ctx, w, h) {
       for (let row = 0; row * 96 < h; row++) {
         ctx.rect(0, row * 96, w, 0);

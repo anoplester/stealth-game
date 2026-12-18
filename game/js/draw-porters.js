@@ -175,6 +175,14 @@
     for (const [dx, dy] of places) drawPorterBody(ctx, { kind, x: x + dx * size, y: y + dy * size, facing }, small);
   }
 
+  // Partners who walk together share one name tag, so their names never cover each other.
+  function nameTag(porter, game) {
+    const near = (other) => Math.hypot(other.x - porter.x, other.y - porter.y) < 150;
+    if (game.porters.some((p) => p.id === porter.follows && near(p))) return '';
+    const partner = game.porters.find((p) => p.follows === porter.id && near(p));
+    return partner ? `${porter.name}+${partner.name}` : porter.name;
+  }
+
   function drawPorter(ctx, porter, game) {
     const asleep = NM.noise.isAsleep(porter);
     drawPorterBody(ctx, porter, 1.22);
@@ -183,7 +191,8 @@
       NM.drawObjects.drawObject(ctx, kind, porter.x + Math.cos(porter.facing) * 44, porter.y + Math.sin(porter.facing) * 44, 0.8);
     }
     const below = porter.y + 64 > NM.building.HEIGHT - 26 ? porter.y - 66 : porter.y + 64;
-    tag(ctx, porter.name, porter.x, below, 28, COLOUR.porterDark, COLOUR.paper);
+    const name = nameTag(porter, game);
+    if (name) tag(ctx, name, porter.x, below, 28, COLOUR.porterDark, COLOUR.paper);
     if (!asleep) return;
     const sway = Math.sin(game.time * 2) * 4;
     text(ctx, 'Z', porter.x + 44, porter.y - 44 + sway, 46, COLOUR.ink, 'center', '900');

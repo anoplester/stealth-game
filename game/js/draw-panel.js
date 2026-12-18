@@ -12,7 +12,7 @@
 
   function drawPlayBar(ctx, width, height, game) {
     drawTopBar(ctx, width, height, 'NOTHING MOVED', RULE, 33);
-    NM.paper.tag(ctx, `Job ${game.job.number} of ${NM.jobList.length}`, 378, height / 2, 28, COLOUR.exit, COLOUR.ink);
+    NM.paper.tag(ctx, `${game.job.number} of ${NM.jobList.length}`, 382, height / 2, 30, COLOUR.exit, COLOUR.ink);
   }
 
   // The most urgent thing to say now: {heading, lines, colour}.

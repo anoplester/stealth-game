@@ -15,7 +15,7 @@
     ...things(['clock', 'vase', 'globe', 'teapot', 'lamp', 'gramophone', 'chair', 'chest'], (x, y, role) => ({ x, y, wanted: role === 'wanted', spare: role === 'spare' })),
     ...things([
       'rug', 'sofa', 'shelf', 'table', 'bench', 'boxes', 'desk', 'bars', 'flowers', 'fountain',
-      'barrels', 'rope', 'boat', 'bunk',
+      'barrels', 'rope', 'boat', 'bunk', 'harp', 'statue',
     ], (x, y, w, h) => ({ x, y, w, h })),
   };
 
@@ -33,7 +33,7 @@
     }
   }
 
-  NM.houses = [NM.plumHouse, NM.fernHouse, NM.harbourHouse].map((build) => build(PARTS));
+  NM.houses = [NM.plumHouse, NM.fernHouse, NM.harbourHouse, NM.marigoldHouse].map((build) => build(PARTS));
 
   // Each job gets its house's colours and floor, and knows its number and its place on the job board.
   NM.houses.forEach((house, index) => house.jobs.forEach((job, place) => {
