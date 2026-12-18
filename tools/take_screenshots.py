@@ -1,7 +1,7 @@
 """Retakes the four screenshots from the running game. They are saved exactly as Chrome shows them.
 
-It plays all three jobs first, so the grades on the job list are ones it really earned.
-Run: python tools/take_screenshots.py   (small 400 px copies for checking go to out/)
+The job board is photographed after every job has been played, so its grades are really earned.
+Run: python tools/take_screenshots.py [cover] [alarm] [lists]   (400 px copies for checking go to out/)
 """
 import sys
 
@@ -16,11 +16,11 @@ SHOTS = ROOT / "screenshots"
 # Hide behind the crate until a rehearsal on a copy of the game says that Grubb will be the one
 # to notice. Then take the clock for real, put nothing in its place, and get back behind the crate.
 COVER = """function* (NM, current) {
-    const crate = { x: 758, y: 466 }, near = { x: 712, y: 506 };
+    const crate = { x: 752, y: 470 }, near = { x: 700, y: 512 };
     const dash = function* (now) {
         yield* PLANNER.stroll(now, [{ x: 606, y: 500 }, { x: 600, y: 370 }]);
         yield { hold: [], press: 'e' };
-        yield* PLANNER.stroll(now, [{ x: 606, y: 500 }, crate]);
+        yield* PLANNER.stroll(now, [{ x: 606, y: 500 }, near, crate]);
         for (let i = 0; i < 30 && !now().porters.some(p => p.noticed); i++) yield { hold: [] };
         yield { hold: [] };
         yield { hold: [] };
@@ -40,29 +40,38 @@ COVER = """function* (NM, current) {
     yield* dash(current);
 }"""
 
-# Take a lamp, let Osk see you so the exit shuts, then stand in the lamp's place under the sheet.
+# In the Last Sale: show yourself to Tarrow so the exit shuts, run back to the Sale floor, take the
+# globe and stand in its place under the sheet while the twins come looking.
 ALARM = """function* (NM, current) {
-    const lamp = { x: 250, y: 700 };
-    const away = p => Math.hypot(p.x - lamp.x, p.y - lamp.y);
-    yield* PLANNER.goTo(NM, current, lamp, 60);
+    for (let i = 0; i < 25; i++) yield { hold: [] };
+    const globe = current().objects.find(o => o.id === 'globe');
+    const away = p => Math.hypot(p.x - globe.x, p.y - globe.y);
+    yield* PLANNER.goTo(NM, current, { x: 640, y: 66 }, 30); // the curtain
+    yield* PLANNER.waitUntil(current, g => g.porters[0].x < 400 && Math.cos(g.porters[0].facing) < 0, 'the twins to go west', 400);
+    yield* PLANNER.goTo(NM, current, { x: 590, y: 410 }, 60, 1);
+    for (let i = 0; i < 100 && !current().shutFor; i++) yield { hold: current().player.y < 520 ? ['s'] : [] };
+    yield* PLANNER.stroll(current, [{ x: 585, y: 405 }, { x: 515, y: 395 }]);
     yield { hold: [], press: 'e' };
-    yield* PLANNER.goTo(NM, current, { x: 176, y: 345 }, 24);
-    for (let i = 0; i < 60 && !current().shutFor; i++) yield { hold: ['d'] };
-    yield* PLANNER.goTo(NM, current, lamp, 60, 2);
+    yield { hold: [], press: '1' };
     yield { hold: [], press: ' ' };
-    yield* PLANNER.waitUntil(current, g => g.shutFor > 1 && g.porters.some(p => p.state === 'Searching' && away(p) > 130 && away(p) < 420),
-        'a search nearby', 60);
+    if (!current().player.sheetedAt) throw new Error('not under the sheet');
+    yield* PLANNER.waitUntil(current, g => g.shutFor > 1 && g.porters.filter(p => p.kind === 'pair' && p.state !== 'Calm' && away(p) > 110 && away(p) < 330).length > 1,
+        'a search nearby', 75);
 }"""
 
 
 def save(game, name):
     path = SHOTS / f"{name}.png"
+    path.unlink(missing_ok=True)
     path.with_suffix(".jpg").unlink(missing_ok=True)
     game.capture(path)
     if path.stat().st_size > LIMIT:  # make.fun's limit: let Chrome save a JPEG instead
         path.unlink()
         path = path.with_suffix(".jpg")
-        game.capture(path, quality=93)
+        for quality in (93, 88, 83, 78):
+            game.capture(path, quality=quality)
+            if path.stat().st_size <= LIMIT:
+                break
     size = path.stat().st_size
     picture = Image.open(path)
     assert picture.size == (1280, 800), picture.size
@@ -73,54 +82,42 @@ def save(game, name):
     print(f"{path}  {size // 1024} KiB")
 
 
-def to_job_list(game):
-    game.press("p")
-    game.press("j")
+def attempt(job, script):
+    """Plays a script until it works: when the player is caught on the way, it starts the job again, a little later."""
+    for tries in range(6):
+        with Game() as game:
+            game.press("Enter")
+            game.choose_job(job)
+            game.wait(700 * tries)
+            try:
+                game.follow(script)
+            except PageError as problem:
+                print("trying again:", str(problem).splitlines()[0])
+                continue
+            print(game.look())
+            assert not game.problems, game.problems
+            save(game, {"clock-room": "1-cover", "last-sale": "4-alarm"}[job])
+            return
+    raise SystemExit(f"no picture from {job}")
 
 
-def take_cover(game):
-    game.press("1")
-    for attempt in range(5):
-        try:
-            game.follow(COVER)
-            break
-        except PageError as problem:  # caught on the way: start the job again, a little later
-            print("trying again:", str(problem).splitlines()[0])
-            game.hold()
-            game.press("r")
-            game.wait(700 * (attempt + 1))
-    else:
-        raise SystemExit("no cover picture")
-    state = game.look()
-    print(state)
-    save(game, "1-cover")
-    to_job_list(game)
-
-
-def take_alarm(game):
-    game.press("3")
-    game.follow(ALARM)
-    print(game.look())
-    save(game, "4-alarm")
-    to_job_list(game)
-
-
-def take_lists(game):
-    game.press("1")
-    for job in ("clock-room", "counting-house", "long-hall"):
-        game.follow(f"ROUTES['{job}']")
-        assert game.look()["won"]
-        game.press("Enter")
-    save(game, "2-jobs")
-    game.press("c")
-    save(game, "3-codex")
-    game.press("c")
-
-
-if __name__ == "__main__":
-    wanted = sys.argv[1:] or ["lists", "cover", "alarm"]
+def take_lists():
+    """Plays every job in one sitting, so every grade on the board was really earned in it."""
     with Game() as game:
         game.press("Enter")
-        for name in wanted:
-            {"lists": take_lists, "cover": take_cover, "alarm": take_alarm}[name](game)
+        for job in game.page.evaluate("NM.jobList.map(j => j.id)"):
+            game.choose_job(job)
+            game.follow(f"ROUTES['{job}']")
+            assert game.look()["won"], job
+            game.press("j")
+        save(game, "2-jobs")
+        game.press("c")
+        save(game, "3-codex")
         assert not game.problems, game.problems
+
+
+TAKE = {"cover": lambda: attempt("clock-room", COVER), "alarm": lambda: attempt("last-sale", ALARM), "lists": take_lists}
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or TAKE:
+        TAKE[name]()
